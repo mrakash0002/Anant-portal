@@ -579,7 +579,19 @@
     
         /* projects: form full width on top, list below */
         #menu-view-projects #project-invoice-form-card { max-width: none; width: 100%; padding: 1.4rem 1.6rem !important; margin-bottom: 1.5rem !important; border-radius: 20px !important; background: rgba(255,255,255,.04) !important; border: 1px solid rgba(147,180,221,.16) !important; }
-    </style>
+    
+/* ===== styled message dialog (replaces the browser's "This page says") ===== */
+.ui-dlg-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(5,12,24,.68);backdrop-filter:blur(3px);animation:uiFade .18s ease}
+.ui-dlg{--tone:#d1863f;position:relative;width:100%;max-width:340px;border-radius:24px;padding:1.5rem 1.4rem 1.3rem;color:#E2E8F0;background:linear-gradient(165deg,#1c3350 0%,#152740 55%,#10213a 100%);border:1px solid rgba(147,180,221,.25);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);overflow:hidden;animation:uiPop .22s cubic-bezier(.2,.8,.2,1)}
+.ui-dlg.err{--tone:#FB7185}.ui-dlg.ok{--tone:#34D399}
+.ui-dlg::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--tone)}
+.ui-dlg h3{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.01em;margin:.2rem 0 .5rem}
+.ui-dlg p{font-size:13.5px;line-height:1.5;color:#CBD5E1;white-space:pre-line;word-break:break-word}
+.ui-dlg-ok{margin-top:1.2rem;width:100%;padding:.75rem 1rem;border-radius:14px;font-size:13px;font-weight:700;color:#fff;border:0;cursor:pointer;background:linear-gradient(135deg,#d1863f,#b36f2a);box-shadow:0 10px 20px -10px rgba(209,134,63,.8)}
+.ui-dlg.err .ui-dlg-ok{background:linear-gradient(135deg,#e5566e,#be3a52);box-shadow:0 10px 20px -10px rgba(229,86,110,.7)}
+.ui-dlg.ok .ui-dlg-ok{background:linear-gradient(135deg,#059669,#10B981);box-shadow:0 10px 20px -10px rgba(16,185,129,.7)}
+@keyframes uiFade{from{opacity:0}to{opacity:1}}@keyframes uiPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col justify-between p-4 md:p-8 antialiased">
     <canvas id="node-network-canvas" aria-hidden="true"></canvas>
@@ -673,7 +685,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[11px] text-slate-400/70 mt-5">&copy; 2026 Anant Electrical</p>
+            <p class="text-center text-[11px] text-slate-400/70 mt-5">&copy; <span class="cur-year">2026</span> Anant Electrical</p>
         </div>
     </div>
 
@@ -1616,7 +1628,7 @@
 
     <!-- footer -->
     <footer class="mt-8 text-center text-[11px] text-slate-400 tracking-wide w-full py-4 border-t border-slate-200 max-w-6xl mx-auto">
-        <div>&copy; 2026 Anant Electrical. All Rights Reserved.</div>
+        <div>&copy; <span class="cur-year">2026</span> Anant Electrical. All Rights Reserved.</div>
         <div class="text-[10px] font-semibold mt-0.5">Developed by <span style="color:#2f5a8f;">Akash</span></div>
     </footer>
 
@@ -1806,16 +1818,30 @@
             if (view === 'analytics') setTimeout(renderAnalyticsCharts, 50);
         }
 
+        // Supabase returns at most 1,000 rows per request, so big tables are read page by page
+        async function fetchAllRows(path, pageSize = 1000) {
+            const rows = [];
+            let from = 0;
+            for (;;) {
+                const res = await fetch(`${SUPABASE_URL}${path}`, { method: 'GET', headers: { ...HEADERS, 'Range-Unit': 'items', 'Range': `${from}-${from + pageSize - 1}` } });
+                if (!res.ok) throw new Error(`Could not load ${path.split('?')[0]} (${res.status})`);
+                const page = await res.json();
+                rows.push(...page);
+                if (page.length < pageSize) break;
+                from += pageSize;
+                if (from > 500000) break;
+            }
+            return rows;
+        }
+
         async function fetchAllDataFromNode() {
             try {
                 const workerRes = await fetch(`${SUPABASE_URL}workers_registry?order=name.asc`, { method: "GET", headers: HEADERS });
                 runtimeWorkers = await workerRes.json();
 
-                const shiftRes = await fetch(`${SUPABASE_URL}shift_logs?order=created_at.desc`, { method: "GET", headers: HEADERS });
-                runtimeShifts = await shiftRes.json();
+                runtimeShifts = await fetchAllRows('shift_logs?order=created_at.desc,id.desc');
 
-                const monthlyBalRes = await fetch(`${SUPABASE_URL}monthly_balances?order=month.desc`, { method: "GET", headers: HEADERS });
-                runtimeMonthlyBalances = monthlyBalRes.ok ? await monthlyBalRes.json() : [];
+                try { runtimeMonthlyBalances = await fetchAllRows('monthly_balances?order=month.desc,worker_email.asc'); } catch (e) { console.error(e); runtimeMonthlyBalances = []; }
 
                 const projectInvoiceRes = await fetch(`${SUPABASE_URL}project_invoices?order=invoice_date.desc`, { method: "GET", headers: HEADERS });
                 runtimeProjectInvoices = projectInvoiceRes.ok ? await projectInvoiceRes.json() : [];
@@ -1829,8 +1855,7 @@
                 // fetched here (not just when the Balance Records panel opens) so the
                 // Employee Monthly Overview can show that month's actual given/repaid
                 // activity instead of just the always-live running wallet total.
-                const morningLogRes = await fetch(`${SUPABASE_URL}morning_advance_log?order=created_at.desc&limit=5000`, { method: "GET", headers: HEADERS });
-                runtimeMorningAdvanceLog = morningLogRes.ok ? await morningLogRes.json() : [];
+                try { runtimeMorningAdvanceLog = await fetchAllRows('morning_advance_log?order=created_at.desc,id.desc'); } catch (e) { console.error(e); runtimeMorningAdvanceLog = []; }
 
                 renderRegistrySelectorPanel();
                 renderAllDispatchDropdowns();
@@ -2136,6 +2161,7 @@
 
         function getPreviousMonthString() {
             const d = new Date();
+            d.setDate(1);
             d.setMonth(d.getMonth() - 1);
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
@@ -3381,6 +3407,7 @@
 
         function setProjectMonthFilterQuick(which) {
             const d = new Date();
+            d.setDate(1);
             if (which === 'last') d.setMonth(d.getMonth() - 1);
             const monthInput = document.getElementById('project-month-filter');
             if (monthInput) monthInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -3390,7 +3417,7 @@
         function stepProjectMonthFilter(delta) {
             const monthInput = document.getElementById('project-month-filter');
             if (!monthInput) return;
-            const base = monthInput.value ? new Date(monthInput.value + '-01') : new Date();
+            const base = monthInput.value ? new Date(monthInput.value + '-01') : (() => { const t = new Date(); t.setDate(1); return t; })();
             base.setMonth(base.getMonth() + delta);
             monthInput.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
             renderProjectInvoicesSection();
@@ -3588,7 +3615,7 @@
         function stepOverviewMonthFilter(delta) {
             const monthInput = document.getElementById('overview-month-filter');
             if (!monthInput) return;
-            const base = monthInput.value ? new Date(monthInput.value + '-01') : new Date();
+            const base = monthInput.value ? new Date(monthInput.value + '-01') : (() => { const t = new Date(); t.setDate(1); return t; })();
             base.setMonth(base.getMonth() + delta);
             monthInput.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}`;
             renderCompanyOverview();
@@ -3596,6 +3623,7 @@
 
         function setOverviewMonthFilterQuick(which) {
             const d = new Date();
+            d.setDate(1);
             if (which === 'last') d.setMonth(d.getMonth() - 1);
             document.getElementById('overview-month-filter').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
             renderCompanyOverview();
@@ -6243,5 +6271,33 @@
             setTimeout(clear, 300);
         })(['auth-admin-email', 'auth-admin-password']);
     </script>
+<script>
+        document.querySelectorAll('.cur-year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    </script>
+<script>
+(function styledDialogs(){
+  const queue=[];let showing=false;
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function tone(m){
+    if(/authentication|sign.?in|log.?in/i.test(m)&&/fail|incorrect|wrong|invalid/i.test(m)) return ['Sign-in failed','err'];
+    if(/fail|error|could not|couldn't|unable|invalid|incorrect|wrong|denied|not found|cannot|can't|missing/i.test(m)) return ['Something went wrong','err'];
+    if(/success|saved|submitted|sent|deleted|updated|done|approved|added|marked|created|copied|recorded|issued/i.test(m)) return ['Done','ok'];
+    return ['Notice',''];
+  }
+  function next(){
+    if(!queue.length){showing=false;return;}
+    showing=true;const msg=queue.shift();const t=tone(msg);
+    const o=document.createElement('div');o.className='ui-dlg-overlay';
+    o.innerHTML='<div class="ui-dlg '+t[1]+'" role="alertdialog" aria-modal="true"><h3>'+t[0]+'</h3><p>'+esc(msg)+'</p><button type="button" class="ui-dlg-ok">OK</button></div>';
+    const close=()=>{document.removeEventListener('keydown',key,true);o.remove();next();};
+    const key=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close();}};
+    o.addEventListener('click',e=>{if(e.target===o)close();});
+    o.querySelector('.ui-dlg-ok').addEventListener('click',close);
+    document.addEventListener('keydown',key,true);
+    document.body.appendChild(o);o.querySelector('.ui-dlg-ok').focus();
+  }
+  window.alert=function(msg){queue.push(msg==null?'':String(msg));if(!showing)next();};
+})();
+</script>
 </body>
 </html>
