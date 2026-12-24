@@ -316,6 +316,40 @@
 </style>
 <style>
 #payment-tab-month{background:rgba(255,255,255,.06)!important;color:#e2e8f0!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:12px;color-scheme:dark}
+
+/* ===== styled message dialog (replaces the browser's "This page says") ===== */
+.ui-dlg-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(5,12,24,.68);backdrop-filter:blur(3px);animation:uiFade .18s ease}
+.ui-dlg{--tone:#d1863f;position:relative;width:100%;max-width:340px;border-radius:24px;padding:1.5rem 1.4rem 1.3rem;color:#E2E8F0;background:linear-gradient(165deg,#1c3350 0%,#152740 55%,#10213a 100%);border:1px solid rgba(147,180,221,.25);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);overflow:hidden;animation:uiPop .22s cubic-bezier(.2,.8,.2,1)}
+.ui-dlg.err{--tone:#FB7185}.ui-dlg.ok{--tone:#34D399}
+.ui-dlg::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--tone)}
+.ui-dlg h3{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.01em;margin:.2rem 0 .5rem}
+.ui-dlg p{font-size:13.5px;line-height:1.5;color:#CBD5E1;white-space:pre-line;word-break:break-word}
+.ui-dlg-ok{margin-top:1.2rem;width:100%;padding:.75rem 1rem;border-radius:14px;font-size:13px;font-weight:700;color:#fff;border:0;cursor:pointer;background:linear-gradient(135deg,#d1863f,#b36f2a);box-shadow:0 10px 20px -10px rgba(209,134,63,.8)}
+.ui-dlg.err .ui-dlg-ok{background:linear-gradient(135deg,#e5566e,#be3a52);box-shadow:0 10px 20px -10px rgba(229,86,110,.7)}
+.ui-dlg.ok .ui-dlg-ok{background:linear-gradient(135deg,#059669,#10B981);box-shadow:0 10px 20px -10px rgba(16,185,129,.7)}
+@keyframes uiFade{from{opacity:0}to{opacity:1}}@keyframes uiPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== month picker (replaces the plain month list / native month box) ===== */
+.mp-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .8rem;border-radius:12px;font-size:12px;font-weight:700;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(147,180,221,.3);cursor:pointer;white-space:nowrap;font-family:inherit}
+.mp-btn:hover{background:rgba(255,255,255,.13)}
+.mp-btn svg{width:14px;height:14px;color:#e0a262;flex:none}
+.mp-btn .mp-caret{width:12px;height:12px;color:#94A3B8}
+.mp-overlay{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;justify-content:center;padding:1rem;background:rgba(5,12,24,.62);backdrop-filter:blur(3px);animation:uiFade .15s ease}
+@media(min-width:640px){.mp-overlay{align-items:center}}
+.mp-card{width:100%;max-width:340px;border-radius:26px;padding:1.1rem 1.1rem 1rem;color:#E2E8F0;background:linear-gradient(165deg,#1c3350 0%,#152740 55%,#10213a 100%);border:1px solid rgba(147,180,221,.25);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);animation:uiPop .2s cubic-bezier(.2,.8,.2,1)}
+.mp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.mp-year{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mp-nav{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#E2E8F0;background:rgba(255,255,255,.07);border:1px solid rgba(147,180,221,.22);cursor:pointer;font-size:18px;line-height:1}
+.mp-nav:disabled{opacity:.3;cursor:default}
+.mp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.mp-m{padding:.85rem 0;border-radius:14px;font-size:13px;font-weight:600;color:#CBD5E1;background:rgba(255,255,255,.06);border:1px solid rgba(147,180,221,.16);cursor:pointer;font-family:inherit}
+.mp-m:hover{background:rgba(255,255,255,.12)}
+.mp-m.fut{opacity:.55}
+.mp-m.now{box-shadow:inset 0 0 0 1px #34D399}
+.mp-m.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#d1863f,#b36f2a);box-shadow:0 8px 16px -8px rgba(209,134,63,.8);opacity:1}
+.mp-foot{display:flex;gap:.5rem;margin-top:.9rem}
+.mp-foot button{flex:1;padding:.65rem .5rem;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;color:#E2E8F0;background:rgba(255,255,255,.07);border:1px solid rgba(147,180,221,.25);font-family:inherit}
+.mp-foot button.main{color:#fff;border-color:transparent;background:linear-gradient(135deg,#059669,#10B981)}
 </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center px-4 py-8">
@@ -551,10 +585,7 @@
                     </div>
 
                     <button onclick="downloadMonthlyPayslipPDF()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-2">
-                        Download Payslip
-                    </button>
-                    <button onclick="downloadMonthlyPayslipPDF(undefined, true)" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs uppercase tracking-wider transition border border-slate-200 flex items-center justify-center gap-2 cursor-pointer">
-                        Payslip + Shift Breakdown
+                        Download Payslip & Expense Statement
                     </button>
                 </div>
 
@@ -1270,7 +1301,7 @@
     <canvas id="photo-canvas" class="hidden"></canvas>
 
     <footer class="mt-12 text-center text-[11px] text-slate-300/40 font-mono tracking-wider w-full py-4 border-t border-slate-500/10 max-w-md lg:max-w-5xl mx-auto">
-        <div>&copy; 2026 Anant Electrical. All Rights Reserved.</div>
+        <div>&copy; <span class="cur-year">2026</span> Anant Electrical. All Rights Reserved.</div>
         <div class="text-[10px] font-sans font-bold mt-0.5">Developed by <span style="color:#2563eb;">Akash</span></div>
         <div id="alert-connection-status" class="text-[9px] font-mono px-1 text-slate-500 mt-1">Alerts: not started</div>
     </footer>
@@ -1566,14 +1597,24 @@
             return total;
         }
 
+        // the month dropdown has no year: months after the current one belong to last year (so "December" in January 2027 means December 2026)
+        function monthFilterYear(monthIdx) {
+            const pick = window.dashboardFilterPick;
+            if (pick && pick.month === parseInt(monthIdx)) return pick.year;
+            const now = new Date();
+            return parseInt(monthIdx) > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
+        }
+
         function computeMiddayWalletBalance(monthFilter, yearOverride) {
+            const noMonth = (monthFilter === undefined || monthFilter === 'ALL');
+            const filterYear = noMonth ? new Date().getFullYear() : (yearOverride || monthFilterYear(monthFilter));
             const inMonth = (dateStr) => {
-                if (monthFilter === undefined || monthFilter === 'ALL') return true;
+                if (noMonth) return true;
                 const d = new Date(dateStr);
-                if (yearOverride && d.getFullYear() !== yearOverride) return false;
+                if (d.getFullYear() !== filterYear) return false;
                 return d.getMonth() === parseInt(monthFilter);
             };
-            const currentYear = yearOverride || new Date().getFullYear();
+            const currentYear = filterYear;
             const targetMonthStr = (monthFilter === undefined || monthFilter === 'ALL') ? null : `${currentYear}-${String(parseInt(monthFilter) + 1).padStart(2, '0')}`;
             const totalAdminGiven = workerAdvanceLog
                 .filter(e => {
@@ -1907,27 +1948,7 @@
             }
         }
 
-        function numberToWordsIN(value) {
-            let num = Math.round(Math.abs(value || 0));
-            if (num === 0) return 'Zero';
-            const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-            const two = n => n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
-            const three = n => (n >= 100 ? ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? two(n % 100) : '');
-            const parts = [];
-            const crore = Math.floor(num / 10000000); num %= 10000000;
-            const lakh = Math.floor(num / 100000); num %= 100000;
-            const thousand = Math.floor(num / 1000); num %= 1000;
-            if (crore) parts.push(three(crore) + ' Crore');
-            if (lakh) parts.push(two(lakh) + ' Lakh');
-            if (thousand) parts.push(two(thousand) + ' Thousand');
-            if (num) parts.push(three(num));
-            return parts.join(' ');
-        }
-
-        // withBreakdown = false -> clean one-page payslip.
-        // withBreakdown = true  -> same payslip + a separate "Shift Breakdown" page after it.
-        async function downloadMonthlyPayslipPDF(forMonth, withBreakdown) {
+        async function downloadMonthlyPayslipPDF(forMonth) {
             if (!currentUser) return alert("User session not found.");
 
             const { jsPDF } = window.jspdf;
@@ -1938,12 +1959,12 @@
             const selectedMonthName = forMonth
                 ? new Date(2000, parseInt(forMonth.split('-')[1]) - 1, 1).toLocaleDateString('en-US', { month: 'long' })
                 : monthFilterSelect.options[monthFilterSelect.selectedIndex].text;
-            const currentYear = forMonth ? parseInt(forMonth.split('-')[0]) : new Date().getFullYear();
+            const currentYear = forMonth ? parseInt(forMonth.split('-')[0]) : (selectedMonthVal === 'ALL' ? new Date().getFullYear() : monthFilterYear(selectedMonthVal));
 
             const filteredLogs = activeShiftLogs.filter(log => {
                 if (selectedMonthVal === 'ALL') return true;
                 const dateObj = new Date(log.punch_in_time || log.created_at);
-                if (forMonth && dateObj.getFullYear() !== currentYear) return false;
+                if (dateObj.getFullYear() !== currentYear) return false;
                 return dateObj.getMonth() === parseInt(selectedMonthVal);
             });
 
@@ -1964,16 +1985,14 @@
                 }
             });
 
-            const totalMiddayAdvance = computeMiddayWalletBalance(selectedMonthVal, forMonth ? currentYear : undefined);
+            const totalMiddayAdvance = computeMiddayWalletBalance(selectedMonthVal, selectedMonthVal === 'ALL' ? undefined : currentYear);
 
             const totalReimbursements = totalTransport + totalFood + totalMaterial;
             const payslipCurrentRealMonth = getCurrentMonthString();
             const payslipTargetMonth = selectedMonthVal === 'ALL' ? payslipCurrentRealMonth : `${currentYear}-${String(parseInt(selectedMonthVal) + 1).padStart(2, '0')}`;
             const salaryAdvanceOutstanding = resolveMonthlyBalanceValue(workerMonthlyBalances, payslipTargetMonth, 'salary_advance_taken');
             const payslipBonusAmount = resolveMonthlyBalanceValue(workerMonthlyBalances, payslipTargetMonth, 'bonus_amount');
-            const totalEarningsActual = grossEarned + totalReimbursements + payslipBonusAmount;
-            const totalDeductions = salaryAdvanceOutstanding + totalMiddayAdvance;
-            const netPayout = totalEarningsActual - totalDeductions;
+            const netPayout = grossEarned + totalReimbursements + payslipBonusAmount - salaryAdvanceOutstanding - totalMiddayAdvance;
 
             const paymentSnapshotForPayslip = workerMonthlyBalances.find(r => r.month === payslipTargetMonth);
             const isPayslipPaid = !!(paymentSnapshotForPayslip && paymentSnapshotForPayslip.payment_status === 'Paid');
@@ -1981,322 +2000,169 @@
                 ? new Date(paymentSnapshotForPayslip.payment_date).toLocaleDateString('en-IN')
                 : '';
 
-            // Attendance block (calendar days like a standard payslip)
-            const isAllMonths = selectedMonthVal === 'ALL';
-            const monthRate = isAllMonths ? fixedSalaryRate : resolveRateForMonth(fixedSalaryRate, workerSalaryRaiseLog, payslipTargetMonth);
-            const effectiveDays = isAllMonths ? approvedDaysCount : new Date(currentYear, parseInt(selectedMonthVal) + 1, 0).getDate();
-            const lopDays = Math.max(0, effectiveDays - approvedDaysCount);
-            const masterSalary = isAllMonths ? grossEarned : monthRate * effectiveDays;
-
-            const EMERALD = [16, 185, 129];
-            const INK = [20, 20, 20];
-            const GREY_LINE = [110, 110, 110];
-            const SLATE_MUTED = [100, 116, 139];
             const NAVY = [30, 58, 95];
-            const NAVY_TINT = [232, 238, 246];
+            const NAVY_DARK = [20, 40, 63];
             const COPPER = [184, 112, 46];
-            const COPPER_DARK = [140, 76, 34];
-            const COPPER_TINT = [251, 238, 224];
+            const COPPER_LIGHT = [251, 238, 224];
+            const EMERALD = [16, 185, 129];
             const EMERALD_BG = [236, 253, 245];
             const EMERALD_DARK = [6, 78, 59];
-            const BOX_BG = [248, 250, 252];
+            const SLATE_TEXT = [30, 41, 59];
+            const SLATE_MUTED = [100, 116, 139];
 
-            const fmt = n => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const fmtDays = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
-            const fmtDate = v => {
-                if (!v) return '--';
-                const d = new Date(v);
-                return isNaN(d.getTime()) ? '--' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-            };
-            const fmtClock = iso => iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '--';
-
-            // ---------- Header (centered, like a standard company payslip) ----------
             doc.setFillColor(...NAVY);
-            doc.rect(0, 0, 210, 31, 'F');
+            doc.rect(0, 0, 210, 36, 'F');
             doc.setFillColor(...COPPER);
-            doc.rect(0, 31, 210, 1.6, 'F');
+            doc.rect(0, 36, 210, 1.5, 'F');
+
             doc.setTextColor(255, 255, 255);
-            doc.setFont("times", "bold");
-            doc.setFontSize(19);
-            doc.text("ANANT ELECTRICAL", 105, 15, { align: "center" });
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.text("ANANT ELECTRICAL", 14, 17);
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "normal");
             doc.setTextColor(220, 230, 240);
-            doc.setFont("times", "normal");
-            doc.setFontSize(8.5);
-            doc.text("No.39, 3rd Cross Road, Ground Floor, Ramohalli, Near Railway Gate, Kengeri, Bengaluru,", 105, 23, { align: "center" });
-            doc.text("Ramohalli Grama Panchayathi, Chollaghatta, Bengaluru Urban 560060", 105, 26, { align: "center" });
-            doc.setTextColor(...NAVY);
-            doc.setFont("times", "bold");
-            doc.setFontSize(13);
-            doc.text(`Payslip for the month of ${selectedMonthName} ${currentYear}`, 105, 40, { align: "center" });
-            doc.setTextColor(...INK);
-
-            // ---------- Employee details box ----------
-            const boxTop = 46, boxX = 14, boxW = 182, midX = 105;
-            const rowStep = 6.2;
-            const fitText = (txt, x, y, maxW) => {
-                let fs = 10;
-                doc.setFontSize(fs);
-                while (doc.getTextWidth(txt) > maxW && fs > 6) { fs -= 0.5; doc.setFontSize(fs); }
-                doc.text(txt, x, y);
-                doc.setFontSize(10);
-            };
-            const leftRows = [
-                ['Name', currentUser.name || 'Worker'],
-                ['Joining Date', fmtDate(currentUser.joining_date || currentUser.created_at)],
-                ['Designation', currentUser.role || 'Field Associate'],
-                ['Daily Rate', `INR ${fmt(monthRate)}`],
-                ['Location', 'Bengaluru'],
-                null,
-                ['Effective Work Days', fmtDays(effectiveDays)],
-                ['LOP', fmtDays(lopDays)],
-                ['Paid Days', fmtDays(approvedDaysCount)]
-            ];
-            const rightRows = [
-                ['Employee No', currentUser.emp_no || '--'],
-                ['Bank Name', currentUser.bank_name || '--'],
-                ['Bank Account No', currentUser.bank_account_number || '--'],
-                ['IFSC Code', currentUser.bank_ifsc || '--'],
-                ['PF UAN', currentUser.uan || '--'],
-                ['Email', currentUser.email || '--'],
-                ['Generated On', new Date().toLocaleDateString('en-IN')]
-            ];
-            const boxH = leftRows.length * rowStep + 4;
-            doc.setFillColor(...BOX_BG);
-            doc.setDrawColor(...NAVY);
-            doc.setLineWidth(0.4);
-            doc.rect(boxX, boxTop, boxW, boxH, 'FD');
-            doc.setDrawColor(...GREY_LINE);
-            doc.setLineWidth(0.2);
-            doc.line(midX, boxTop, midX, boxTop + boxH);
-            doc.setFont("times", "normal");
-            doc.setFontSize(10);
-            leftRows.forEach((row, i) => {
-                if (!row) return;
-                const y = boxTop + 6.5 + i * rowStep;
-                doc.text(row[0] + ':', 17, y);
-                fitText(String(row[1]), 56, y, midX - 56 - 3);
-            });
-            rightRows.forEach((row, i) => {
-                const y = boxTop + 6.5 + i * rowStep;
-                doc.text(row[0] + ':', 108, y);
-                fitText(String(row[1]), 142, y, boxX + boxW - 142 - 3);
-            });
-
-            // ---------- Earnings / Deductions table ----------
-            const tTop = boxTop + boxH + 8;
-            const divX = 118;
-            const earnRows = [
-                ['SHIFT SALARY', fmt(masterSalary), fmt(grossEarned)],
-                ...(payslipBonusAmount > 0 ? [['PERFORMANCE BONUS', '', fmt(payslipBonusAmount)]] : []),
-                ['TRANSPORT ALLOWANCE', '', fmt(totalTransport)],
-                ['FOOD & MEAL ALLOWANCE', '', fmt(totalFood)],
-                ['SITE MATERIAL EXPENSE', '', fmt(totalMaterial)]
-            ];
-            const dedRows = [
-                ['MID-DAY CASH ADVANCES', fmt(totalMiddayAdvance)],
-                ['SALARY ADVANCE', fmt(salaryAdvanceOutstanding)]
-            ];
-            const headH = 8, bodyRows = Math.max(earnRows.length, dedRows.length, 5), bodyStep = 7;
-            const bodyH = bodyRows * bodyStep + 4, totalH = 9;
-            const tH = headH + bodyH + totalH;
-            doc.setFillColor(...NAVY);
-            doc.rect(boxX, tTop, divX - boxX, headH, 'F');
-            doc.setFillColor(...COPPER_DARK);
-            doc.rect(divX, tTop, boxX + boxW - divX, headH, 'F');
-            doc.setFillColor(...NAVY_TINT);
-            doc.rect(boxX, tTop + headH + bodyH, divX - boxX, totalH, 'F');
-            doc.setFillColor(...COPPER_TINT);
-            doc.rect(divX, tTop + headH + bodyH, boxX + boxW - divX, totalH, 'F');
-            doc.setDrawColor(...NAVY);
-            doc.setLineWidth(0.4);
-            doc.rect(boxX, tTop, boxW, tH);
-            doc.setLineWidth(0.3);
-            doc.line(divX, tTop, divX, tTop + tH);
-            doc.line(boxX, tTop + headH, boxX + boxW, tTop + headH);
-            doc.line(boxX, tTop + headH + bodyH, boxX + boxW, tTop + headH + bodyH);
-
+            doc.text("Payslip", 14, 25);
+            doc.setTextColor(220, 230, 240);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.5);
+            [
+                "No.39, 3rd Cross Road, Ground Floor, Ramohalli,",
+                "Near Railway Gate, Kengeri, Bengaluru,",
+                "Ramohalli Grama Panchayathi, Chollaghatta,",
+                "Bengaluru Urban 560060"
+            ].forEach((line, i) => doc.text(line, 196, 7 + i * 4.2, { align: "right" }));
             doc.setTextColor(255, 255, 255);
-            doc.setFont("times", "bold");
-            doc.setFontSize(10.5);
-            doc.text("Earnings", 17, tTop + 5.6);
-            doc.text("Master", 92, tTop + 5.6, { align: "right" });
-            doc.text("Actual", 115, tTop + 5.6, { align: "right" });
-            doc.text("Deductions", 121, tTop + 5.6);
-            doc.text("Actual", 193, tTop + 5.6, { align: "right" });
-            doc.setTextColor(...INK);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.text(`Period: ${selectedMonthName} ${currentYear}`, 196, 29, { align: "right" });
 
-            doc.setFont("times", "normal");
-            doc.setFontSize(10);
-            earnRows.forEach((r, i) => {
-                const y = tTop + headH + 7 + i * bodyStep;
-                doc.text(r[0], 17, y);
-                if (r[1]) doc.text(r[1], 92, y, { align: "right" });
-                doc.text(r[2], 115, y, { align: "right" });
-            });
-            dedRows.forEach((r, i) => {
-                const y = tTop + headH + 7 + i * bodyStep;
-                doc.text(r[0], 121, y);
-                doc.text(r[1], 193, y, { align: "right" });
-            });
-
-            const totY = tTop + headH + bodyH + 6;
-            doc.setFont("times", "bold");
-            doc.setTextColor(...NAVY);
-            doc.text("Total Earnings: INR.", 17, totY);
-            doc.text(fmt(masterSalary), 92, totY, { align: "right" });
-            doc.text(fmt(totalEarningsActual), 115, totY, { align: "right" });
-            doc.setTextColor(...COPPER_DARK);
-            doc.text("Total Deductions: INR.", 121, totY);
-            doc.text(fmt(totalDeductions), 193, totY, { align: "right" });
-            doc.setTextColor(...INK);
-
-            // ---------- Net pay ----------
-            const netY = tTop + tH + 18;
-            doc.setFillColor(...(netPayout < 0 ? [254, 242, 242] : EMERALD_BG));
-            doc.setDrawColor(...(netPayout < 0 ? [225, 29, 72] : EMERALD));
-            doc.setLineWidth(0.6);
-            doc.roundedRect(14, netY - 9, 182, 31, 2.5, 2.5, 'FD');
-            doc.setTextColor(...(netPayout < 0 ? [159, 18, 57] : EMERALD_DARK));
-            doc.setFont("times", "normal");
-            doc.setFontSize(11);
-            doc.text("Net Pay for the month:", 19, netY);
-            doc.setFont("times", "bold");
-            doc.setFontSize(15);
-            doc.text(`${netPayout < 0 ? '-' : ''}${fmt(Math.abs(netPayout))}`, 190, netY, { align: "right" });
-            doc.setFont("times", "italic");
-            doc.setFontSize(10);
-            doc.text(`(${netPayout < 0 ? 'Minus ' : ''}Rupees ${numberToWordsIN(netPayout)} Only)`, 19, netY + 7);
-
-            doc.setFont("times", "bold");
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(...NAVY);
+            doc.setLineWidth(0.4);
+            doc.roundedRect(14, 43, 182, 22, 2, 2, 'FD');
+            doc.setTextColor(...SLATE_TEXT);
+            doc.setFont("helvetica", "bold");
             doc.setFontSize(9);
+            doc.text(`Employee Name: ${currentUser.name || 'Worker'}`, 19, 50);
+            doc.text(`Role: ${currentUser.role || 'Field Associate'}`, 110, 50);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Email: ${currentUser.email}`, 19, 56);
+            doc.text(`Daily Base Rate: Rs. ${fixedSalaryRate.toLocaleString('en-IN')}`, 110, 56);
+            doc.text(`Statement Generated: ${new Date().toLocaleDateString('en-IN')}`, 19, 62);
+            doc.text(`Employee No: ${currentUser.emp_no || '--'}`, 110, 62);
+
+            doc.autoTable({
+                startY: 71,
+                head: [['Description / Earning Item', 'Units / Days', 'Amount (INR)']],
+                body: [
+                    ['Earned Shift Days (Approved)', `${approvedDaysCount} Days`, `Rs. ${grossEarned.toLocaleString('en-IN')}`],
+                    ['Transport Reimbursements (Approved)', '1 Claim', `Rs. ${totalTransport.toLocaleString('en-IN')}`],
+                    ['Food & Meal Allowances (Approved)', '1 Claim', `Rs. ${totalFood.toLocaleString('en-IN')}`],
+                    ['Site Material Expenses (Approved)', 'Connectors', `Rs. ${totalMaterial.toLocaleString('en-IN')}`],
+                    ...(payslipBonusAmount > 0 ? [['Performance Bonus', 'Monthly', `Rs. ${payslipBonusAmount.toLocaleString('en-IN')}`]] : []),
+                    [{ content: 'Total Earnings & Reimbursements', styles: { fontStyle: 'bold' } }, '', { content: `Rs. ${(grossEarned + totalReimbursements + payslipBonusAmount).toLocaleString('en-IN')}`, styles: { fontStyle: 'bold' } }]
+                ],
+                headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [240, 244, 249] }
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 6,
+                head: [['Deductions & Advance Adjustments', 'Reference / Status', 'Amount (INR)']],
+                body: [
+                    ['Mid-Day Cash Advances Received', 'Rolling Field Wallet / Site Manager', `- Rs. ${totalMiddayAdvance.toLocaleString('en-IN')}`],
+                    ['Salary Advance (deducted)', 'Office', `- Rs. ${salaryAdvanceOutstanding.toLocaleString('en-IN')}`],
+                ],
+                headStyles: { fillColor: [140, 76, 34], textColor: [255, 255, 255], fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: COPPER_LIGHT }
+            });
+
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFillColor(...EMERALD_BG);
+            doc.setDrawColor(...EMERALD);
+            doc.setLineWidth(0.6);
+            doc.roundedRect(14, finalY, 182, 22, 3, 3, 'FD');
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(...EMERALD_DARK);
+            doc.text("NET PAYABLE AMOUNT:", 20, finalY + 14);
+            doc.setFontSize(14);
+            doc.text(`Rs. ${netPayout.toLocaleString('en-IN')}`, 190, finalY + 14, { align: "right" });
+            doc.setFontSize(7.5);
+            doc.setFont("helvetica", "bold");
             if (isPayslipPaid) {
                 doc.setTextColor(...EMERALD);
-                doc.text(`Payment Status: PAID${payslipPaidDateLabel ? ` on ${payslipPaidDateLabel}` : ''}${paymentSnapshotForPayslip.payment_reference ? ` | Ref: ${paymentSnapshotForPayslip.payment_reference}` : ''}`, 19, netY + 15);
+                doc.text(`Payment Status: PAID${payslipPaidDateLabel ? ` on ${payslipPaidDateLabel}` : ''}${paymentSnapshotForPayslip.payment_reference ? ` | Ref: ${paymentSnapshotForPayslip.payment_reference}` : ''}`, 20, finalY + 19);
             } else {
                 doc.setTextColor(180, 130, 20);
-                doc.text("Payment Status: Pending Transfer (1st-10th of following month)", 19, netY + 15);
+                doc.text("Payment Status: Pending Transfer (1st-10th of following month)", 20, finalY + 19);
             }
-            doc.setTextColor(...INK);
+
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...NAVY);
+            doc.text("Attendance & Expense Log Activity Summary", 14, finalY + 32);
+            doc.setDrawColor(...COPPER);
+            doc.setLineWidth(0.5);
+            doc.line(14, finalY + 34, 90, finalY + 34);
+
+            const shiftRows = filteredLogs.map((s, idx) => {
+                const rowExpenseTotal = parseFloat(s.transport_expense || 0) + parseFloat(s.food_expense || 0) + parseFloat(s.material_expense || 0);
+                const rowExpenseStatus = s.expense_status || (rowExpenseTotal > 0 ? 'Pending' : 'N/A');
+                return [
+                    `#${idx + 1}`,
+                    new Date(s.punch_in_time || s.created_at).toLocaleDateString('en-IN'),
+                    s.site_location || 'Field Site',
+                    s.status,
+                    `Rs. ${rowExpenseTotal}`,
+                    rowExpenseStatus
+                ];
+            });
+
+            doc.autoTable({
+                startY: finalY + 38,
+                head: [['#', 'Date', 'Site Location / Remark', 'Shift Status', 'Expenses', 'Expense Status']],
+                body: shiftRows.length > 0 ? shiftRows : [['-', 'No shift records found for this period', '-', '-', '-', '-']],
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: NAVY_DARK },
+                alternateRowStyles: { fillColor: [240, 244, 249] }
+            });
 
             if (isPayslipPaid) {
-                // Box-type PAID stamp with date and signature line
-                const bw = 76, bh = 44;
-                const bx = 196 - bw - 2, by = netY + 22 + 8;
-                const cx = bx + bw / 2;
+                const stampPageH = doc.internal.pageSize.height;
+                const R = 24;
+                let stampTop = doc.lastAutoTable.finalY + 8;
+                if (stampTop + 2 * R + 6 > stampPageH - 22) { doc.addPage(); stampTop = 22; }
+                const sx = 196 - R - 6, sy = stampTop + R;
                 doc.setFillColor(255, 255, 255);
                 doc.setDrawColor(...EMERALD);
-                doc.setLineWidth(1.4);
-                doc.rect(bx, by, bw, bh, 'FD');
-                doc.setLineWidth(0.4);
-                doc.rect(bx + 2, by + 2, bw - 4, bh - 4, 'S');
+                doc.setLineWidth(1.6);
+                doc.circle(sx, sy, R, 'FD');
+                doc.setLineWidth(0.5);
+                doc.circle(sx, sy, R - 3.2, 'S');
                 doc.setTextColor(...EMERALD);
                 doc.setFont("helvetica", "bold");
-                doc.setFontSize(7);
-                doc.text("ANANT ELECTRICAL", cx, by + 8, { align: "center" });
-                doc.setFontSize(28);
-                doc.text("PAID", cx, by + 21, { align: "center" });
-                doc.setLineWidth(0.3);
-                doc.line(bx + 5, by + 24.5, bx + bw - 5, by + 24.5);
-                doc.setFontSize(8.5);
-                doc.text("Date:", bx + 7, by + 30.5);
-                doc.setFont("helvetica", "normal");
-                doc.text(payslipPaidDateLabel || '', bx + 19, by + 30.5);
-                doc.setLineWidth(0.2);
-                doc.line(bx + 18, by + 31.5, bx + bw - 7, by + 31.5);
-                doc.setFont("helvetica", "bold");
-                doc.text("Sign:", bx + 7, by + 37);
-                doc.line(bx + 18, by + 38, bx + bw - 7, by + 38);
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(5.5);
-                doc.text("Authorised Signatory", bx + bw - 7, by + 40.8, { align: "right" });
-                doc.setTextColor(...INK);
+                doc.setFontSize(30);
+                doc.text("PAID", sx, sy + 3, { align: "center", angle: -12 });
+                if (payslipPaidDateLabel) {
+                    doc.setFontSize(9);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(payslipPaidDateLabel, sx + 1.5, sy + 12, { align: "center", angle: -12 });
+                }
             }
 
-            // ---------- Separate option: Shift Breakdown page ----------
-            if (withBreakdown) {
-                doc.addPage();
-                doc.setFillColor(...NAVY);
-                doc.rect(0, 0, 210, 22, 'F');
-                doc.setFillColor(...COPPER);
-                doc.rect(0, 22, 210, 1.4, 'F');
-                doc.setTextColor(255, 255, 255);
-                doc.setFont("times", "bold");
-                doc.setFontSize(15);
-                doc.text("ANANT ELECTRICAL", 14, 14);
-                doc.setFontSize(11.5);
-                doc.text(`Shift Breakdown - ${selectedMonthName} ${currentYear}`, 196, 14, { align: "right" });
-                doc.setTextColor(...INK);
-                doc.setFont("times", "normal");
-                doc.setFontSize(9.5);
-                doc.text(`Employee: ${currentUser.name || 'Worker'}${currentUser.emp_no ? '  |  Emp No: ' + currentUser.emp_no : ''}`, 14, 31);
-                doc.text(`Shifts logged: ${filteredLogs.length}   |   Approved days: ${fmtDays(approvedDaysCount)}   |   Approved expenses: INR ${fmt(totalReimbursements)}`, 14, 36.5);
-                doc.setDrawColor(...COPPER);
-                doc.setLineWidth(0.5);
-                doc.line(14, 40, 100, 40);
-
-                const sorted = filteredLogs.slice().sort((a, b) => new Date(a.punch_in_time || a.created_at) - new Date(b.punch_in_time || b.created_at));
-                let totDayPay = 0, totExp = 0;
-                const rows = sorted.map((s, idx) => {
-                    const d = new Date(s.punch_in_time || s.created_at);
-                    const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    const units = shiftPayUnits(s);
-                    const dayPay = s.status === 'Approved' ? units * resolveRateForMonth(fixedSalaryRate, workerSalaryRaiseLog, monthKey) : 0;
-                    const expTotal = parseFloat(s.transport_expense || 0) + parseFloat(s.food_expense || 0) + parseFloat(s.material_expense || 0);
-                    const expStatus = s.expense_status || (expTotal > 0 ? 'Pending' : 'N/A');
-                    totDayPay += dayPay;
-                    if (s.expense_status === 'Approved') totExp += expTotal;
-                    let remark = String(s.site_location || '').replace(/\s*\(.*GPS.*\)\s*$/i, '').trim();
-                    if (!remark || /^GPS\s/i.test(remark)) remark = 'Field Site';
-                    return [
-                        idx + 1,
-                        d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
-                        remark,
-                        fmtClock(s.punch_in_time),
-                        s.status === 'Active' ? 'on shift' : fmtClock(s.punch_out_time),
-                        units < 1 ? 'Half' : 'Full',
-                        dayPay > 0 ? fmt(dayPay) : '-',
-                        expTotal > 0 ? fmt(expTotal) : '-',
-                        s.status,
-                        expStatus
-                    ];
-                });
-
-                doc.autoTable({
-                    startY: 44,
-                    margin: { left: 14, right: 14 },
-                    head: [['#', 'Date', 'Site / Remark', 'In', 'Out', 'Day', 'Day Pay', 'Expenses', 'Shift Status', 'Exp. Status']],
-                    body: rows.length ? rows : [['-', 'No shift records found for this period', '', '', '', '', '', '', '', '']],
-                    foot: rows.length ? [['', 'Total', '', '', '', fmtDays(approvedDaysCount), fmt(totDayPay), fmt(totExp), '', '']] : undefined,
-                    showFoot: 'lastPage',
-                    theme: 'grid',
-                    styles: { font: 'times', fontSize: 8, cellPadding: 1.6, textColor: INK, lineColor: [150, 150, 150], lineWidth: 0.2, overflow: 'linebreak' },
-                    headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold' },
-                    footStyles: { fillColor: COPPER_TINT, textColor: COPPER_DARK, fontStyle: 'bold' },
-                    alternateRowStyles: { fillColor: [244, 247, 251] },
-                    columnStyles: {
-                        0: { cellWidth: 8 }, 1: { cellWidth: 17 }, 2: { cellWidth: 36 }, 3: { cellWidth: 16 }, 4: { cellWidth: 16 },
-                        5: { cellWidth: 11 }, 6: { cellWidth: 20, halign: 'right' }, 7: { cellWidth: 18, halign: 'right' },
-                        8: { cellWidth: 20 }, 9: { cellWidth: 20 }
-                    }
-                });
-            }
-
-            // ---------- Footer on every page ----------
-            const pageCount = doc.internal.getNumberOfPages();
             const pageHeight = doc.internal.pageSize.height;
-            for (let p = 1; p <= pageCount; p++) {
-                doc.setPage(p);
-                doc.setDrawColor(...COPPER);
-                doc.setLineWidth(0.4);
-                doc.line(14, pageHeight - 17, 196, pageHeight - 17);
-                doc.setFontSize(8);
-                doc.setTextColor(...SLATE_MUTED);
-                doc.setFont("times", "italic");
-                doc.text("This is a computer-generated document. No manual signature is required.", 14, pageHeight - 12);
-                doc.text(pageCount > 1 ? `Anant Electrical Staff Management Node  |  Page ${p} of ${pageCount}` : "Anant Electrical Staff Management Node", 196, pageHeight - 12, { align: "right" });
-            }
+            doc.setDrawColor(...COPPER);
+            doc.setLineWidth(0.3);
+            doc.line(14, pageHeight - 17, 196, pageHeight - 17);
+            doc.setFontSize(8);
+            doc.setTextColor(...SLATE_MUTED);
+            doc.setFont("helvetica", "italic");
+            doc.text("This is a computer-generated document. No manual signature is required.", 14, pageHeight - 12);
+            doc.text("Anant Electrical Staff Management Node", 196, pageHeight - 12, { align: "right" });
 
-            doc.save(`Payslip_${currentUser.name.replace(/\s+/g, '_')}_${selectedMonthName}_${currentYear}${withBreakdown ? '_with_Shift_Breakdown' : ''}.pdf`);
+            doc.save(`Payslip_${currentUser.name.replace(/\s+/g, '_')}_${selectedMonthName}_${currentYear}.pdf`);
         }
 
         const SESSION_DURATION_MS = 60 * 60 * 1000; // 1 hour login session limit
@@ -2887,6 +2753,7 @@
 
         function getPreviousMonthString() {
             const d = new Date();
+            d.setDate(1);
             d.setMonth(d.getMonth() - 1);
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
@@ -3311,7 +3178,7 @@
                 `;
                 stream.appendChild(balanceDiv);
 
-                const currentYearForList = new Date().getFullYear();
+                const currentYearForList = (selectedMonthFilter === 'ALL') ? new Date().getFullYear() : monthFilterYear(selectedMonthFilter);
                 const listTargetMonthStr = (selectedMonthFilter === 'ALL') ? null : `${currentYearForList}-${String(parseInt(selectedMonthFilter) + 1).padStart(2, '0')}`;
                 const filteredAdvanceLog = workerAdvanceLog.filter(entry => {
                     if (!listTargetMonthStr) return true;
@@ -3340,7 +3207,7 @@
                     });
                 }
             } else if (currentActiveTab === 'salary') {
-                const currentYearForSalaryList = new Date().getFullYear();
+                const currentYearForSalaryList = (selectedMonthFilter === 'ALL') ? new Date().getFullYear() : monthFilterYear(selectedMonthFilter);
                 const salaryListTargetMonthStr = (selectedMonthFilter === 'ALL') ? null : `${currentYearForSalaryList}-${String(parseInt(selectedMonthFilter) + 1).padStart(2, '0')}`;
 
                 const salaryAdvance = salaryListTargetMonthStr
@@ -3521,7 +3388,6 @@
                                     <p class="text-[11px] text-slate-400">${r.net < 0 ? 'Balance owed · ' : ''}${r.days} shift${r.days === 1 ? '' : 's'}</p>
                                     <div class="flex gap-2">
                                         <button onclick="downloadMonthlyPayslipPDF('${r.month}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold text-slate-100 cursor-pointer" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">&darr; PDF</button>
-                                        <button onclick="downloadMonthlyPayslipPDF('${r.month}', true)" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold text-slate-100 cursor-pointer" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">+ Shifts</button>
                                         <button onclick="sharePayslipOnWhatsApp('${r.month}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold text-emerald-300 cursor-pointer" style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)">Share</button>
                                     </div>
                                 </div>
@@ -3606,7 +3472,8 @@
             const selectedMonthFilter = document.getElementById('dashboard-month-filter').value;
             const filteredShiftLogs = activeShiftLogs.filter(log => {
                 if (selectedMonthFilter === 'ALL') return true;
-                return new Date(log.punch_in_time || log.created_at).getMonth() === parseInt(selectedMonthFilter);
+                const logDay = new Date(log.punch_in_time || log.created_at);
+                return logDay.getMonth() === parseInt(selectedMonthFilter) && logDay.getFullYear() === monthFilterYear(selectedMonthFilter);
             });
 
             const currentRealMonth = getCurrentMonthString();
@@ -4232,5 +4099,98 @@
             setTimeout(clear, 300);
         })(['auth-email', 'auth-password']);
     </script>
+<script>
+        document.querySelectorAll('.cur-year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    </script>
+<script>
+(function styledDialogs(){
+  const queue=[];let showing=false;
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function tone(m){
+    if(/authentication|sign.?in|log.?in/i.test(m)&&/fail|incorrect|wrong|invalid/i.test(m)) return ['Sign-in failed','err'];
+    if(/fail|error|could not|couldn't|unable|invalid|incorrect|wrong|denied|not found|cannot|can't|missing/i.test(m)) return ['Something went wrong','err'];
+    if(/success|saved|submitted|sent|deleted|updated|done|approved|added|marked|created|copied|recorded|issued/i.test(m)) return ['Done','ok'];
+    return ['Notice',''];
+  }
+  function next(){
+    if(!queue.length){showing=false;return;}
+    showing=true;const msg=queue.shift();const t=tone(msg);
+    const o=document.createElement('div');o.className='ui-dlg-overlay';
+    o.innerHTML='<div class="ui-dlg '+t[1]+'" role="alertdialog" aria-modal="true"><h3>'+t[0]+'</h3><p>'+esc(msg)+'</p><button type="button" class="ui-dlg-ok">OK</button></div>';
+    const close=()=>{document.removeEventListener('keydown',key,true);o.remove();next();};
+    const key=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close();}};
+    o.addEventListener('click',e=>{if(e.target===o)close();});
+    o.querySelector('.ui-dlg-ok').addEventListener('click',close);
+    document.addEventListener('keydown',key,true);
+    document.body.appendChild(o);o.querySelector('.ui-dlg-ok').focus();
+  }
+  window.alert=function(msg){queue.push(msg==null?'':String(msg));if(!showing)next();};
+})();
+
+(function monthPickerKit(){
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  const CARET='<svg class="mp-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const pad=n=>String(n).padStart(2,'0');
+  const label=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v||'');return m?FULL[+m[2]-1]+' '+m[1]:null;};
+  function openPicker(cfg){
+    const now=new Date(),curY=now.getFullYear(),curM=now.getMonth();
+    const minY=curY-2,maxY=curY+1;
+    let sel=/^(\d{4})-(\d{2})$/.exec(cfg.value||'');let selY=sel?+sel[1]:null,selM=sel?+sel[2]-1:null;
+    let viewY=selY||curY;
+    const o=document.createElement('div');o.className='mp-overlay';
+    const close=()=>{document.removeEventListener('keydown',key,true);o.remove();};
+    const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};
+    function draw(){
+      o.innerHTML='<div class="mp-card"><div class="mp-head"><button type="button" class="mp-nav" data-d="-1"'+(viewY<=minY?' disabled':'')+'>&#8249;</button><div class="mp-year">'+viewY+'</div><button type="button" class="mp-nav" data-d="1"'+(viewY>=maxY?' disabled':'')+'>&#8250;</button></div><div class="mp-grid">'+
+        MN.map((m,i)=>{const on=(selY===viewY&&selM===i),fut=(viewY>curY||(viewY===curY&&i>curM)),isNow=(viewY===curY&&i===curM);return '<button type="button" class="mp-m'+(on?' on':'')+(fut?' fut':'')+(isNow?' now':'')+'" data-m="'+i+'">'+m+'</button>';}).join('')+
+        '</div><div class="mp-foot">'+(cfg.clearLabel?'<button type="button" data-a="clear">'+cfg.clearLabel+'</button>':'')+'<button type="button" data-a="now">This month</button><button type="button" class="main" data-a="close">Close</button></div></div>';
+    }
+    draw();
+    o.addEventListener('click',e=>{
+      if(e.target===o){close();return;}
+      const b=e.target.closest('button');if(!b||b.disabled)return;
+      if(b.dataset.d){viewY+=+b.dataset.d;draw();return;}
+      if(b.dataset.m!==undefined){cfg.onPick(viewY+'-'+pad(+b.dataset.m+1));close();return;}
+      if(b.dataset.a==='clear'){cfg.onPick('');close();return;}
+      if(b.dataset.a==='now'){cfg.onPick(curY+'-'+pad(curM+1));close();return;}
+      close();
+    });
+    document.addEventListener('keydown',key,true);document.body.appendChild(o);
+  }
+  window.openMonthPicker=openPicker;
+  function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+
+  // 1) every native month box
+  const synced=[];
+  function enhanceInput(inp){
+    if(inp.dataset.mp)return;inp.dataset.mp='1';
+    const btn=document.createElement('button');btn.type='button';btn.className='mp-btn';
+    inp.style.display='none';inp.parentNode.insertBefore(btn,inp.nextSibling);
+    const sync=()=>{const t=label(inp.value)||'Select month';if(btn.dataset.t!==t){btn.dataset.t=t;btn.innerHTML=CAL+'<span>'+t+'</span>'+CARET;}};
+    btn.addEventListener('click',()=>openPicker({value:inp.value,clearLabel:'Clear',onPick:v=>{inp.value=v;sync();fire(inp);}}));
+    sync();synced.push(sync);
+  }
+  // 2) the staff portal's month list (no year) -> month + year
+  window.dashboardFilterPick=null;
+  function enhanceSelect(sel){
+    if(sel.dataset.mp)return;sel.dataset.mp='1';
+    const btn=document.createElement('button');btn.type='button';btn.className='mp-btn';
+    sel.style.display='none';sel.parentNode.insertBefore(btn,sel.nextSibling);
+    const yearOf=m=>{const p=window.dashboardFilterPick;if(p&&p.month===+m)return p.year;const n=new Date();return +m>n.getMonth()?n.getFullYear()-1:n.getFullYear();};
+    const sync=()=>{const t=sel.value==='ALL'?'All Records':FULL[+sel.value]+' '+yearOf(sel.value);if(btn.dataset.t!==t){btn.dataset.t=t;btn.innerHTML=CAL+'<span>'+t+'</span>'+CARET;}};
+    btn.addEventListener('click',()=>openPicker({value:sel.value==='ALL'?'':yearOf(sel.value)+'-'+pad(+sel.value+1),clearLabel:'All records',onPick:v=>{
+      if(!v){sel.value='ALL';window.dashboardFilterPick=null;}else{const m=+v.slice(5)-1;sel.value=String(m);window.dashboardFilterPick={month:m,year:+v.slice(0,4)};}
+      sync();sel.dispatchEvent(new Event('change',{bubbles:true}));}}));
+    sync();synced.push(sync);
+  }
+  function run(){
+    document.querySelectorAll('input[type="month"]').forEach(enhanceInput);
+    const s=document.getElementById('dashboard-month-filter');if(s)enhanceSelect(s);
+  }
+  run();setInterval(()=>{run();synced.forEach(f=>f());},500);
+})();
+</script>
 </body>
 </html>
