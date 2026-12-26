@@ -5296,6 +5296,12 @@
                 const res = await fetch(`${SUPABASE_URL}morning_advance_log?order=created_at.desc&limit=500`, { headers: HEADERS });
                 runtimeMorningAdvanceLog = res.ok ? await res.json() : [];
 
+                // cash the staff reported themselves in their shift form (shown alongside what the office entered)
+                let staffReported = [];
+                try { staffReported = await fetchAllRows('shift_logs?payment_advance_taken=gt.0&order=created_at.desc,id.desc'); }
+                catch (e) { console.error(e); staffReported = (runtimeShifts || []).filter(l => parseFloat(l.payment_advance_taken || 0) > 0); }
+                const localMonthKey = iso => { const x = new Date(iso); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+
                 if (activeWorkers.length === 0) {
                     historyEl.innerHTML = `<p class="text-xs text-slate-400 italic">No employees found.</p>`;
                     return;
@@ -5314,8 +5320,12 @@
                     // Filter by the month the advance was actually FOR, not the moment it
                     // was clicked/saved - so selecting July only shows July's advances,
                     // even if one was entered back-dated in September.
-                    const entries = runtimeMorningAdvanceLog.filter(e => e.worker_email === w.email
+                    const officeEntries = runtimeMorningAdvanceLog.filter(e => e.worker_email === w.email
                         && (!monthFilterVal || balanceEntryMonth(e) === monthFilterVal));
+                    const staffEntries = staffReported
+                        .filter(l => l.worker_email === w.email && (!monthFilterVal || localMonthKey(l.punch_in_time || l.created_at) === monthFilterVal))
+                        .map(l => ({ __staff: true, id: 'shift-' + l.id, worker_email: l.worker_email, created_at: l.punch_in_time || l.created_at, amount: l.payment_advance_taken, site: l.site_location || '', shiftStatus: l.status }));
+                    const entries = [...officeEntries, ...staffEntries].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
 
                     // group this employee's entries by day (day of the actual ledger entry)
                     const byDay = {};
@@ -5332,6 +5342,14 @@
                         const dayLabel = new Date(dayKey + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
                         const rows = dayEntries.map(entry => {
                             const timeLabel = new Date(entry.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                            if (entry.__staff) {
+                                const siteLabel = String(entry.site || '').split(' (GPS')[0];
+                                return `
+                            <div class="flex items-center justify-between text-[10px] py-1 pl-2 gap-2">
+                                <span class="text-slate-500">${timeLabel} &middot; <span class="font-bold text-violet-600">Updated by staff</span>${siteLabel ? ' &middot; ' + siteLabel : ''} &middot; shift ${entry.shiftStatus || ''}</span>
+                                <span class="font-mono font-bold text-emerald-600 shrink-0">+ ₹${parseFloat(entry.amount || 0).toLocaleString('en-IN')}</span>
+                            </div>`;
+                            }
                             // flag entries that were back-dated to a different month than when they were saved
                             const entryMonth = balanceEntryMonth(entry);
                             const savedMonth = (entry.created_at || '').slice(0, 7);
