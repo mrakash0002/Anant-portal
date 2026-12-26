@@ -383,6 +383,12 @@
 #exp-advance{background:#fff!important;border:1px solid #a7f3d0!important;border-radius:12px!important;color:#065f46!important}
 #exp-advance:focus{border-color:#10b981!important;box-shadow:0 0 0 4px rgba(16,185,129,.15)!important}
 .punch-card .punch-btn-locked{border-radius:16px!important;background:repeating-linear-gradient(135deg,#eef2f6,#eef2f6 10px,#e6ebf1 10px,#e6ebf1 20px)!important;color:#64748b!important;border:1px dashed #cbd5e1!important;font-size:13px!important;letter-spacing:.01em}
+
+/* mid-day advance on the attendance calendar */
+.att-cell{position:relative}
+.att-adv{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:8.5px;font-weight:800;letter-spacing:-.02em;line-height:1;color:#34d399;font-family:ui-monospace,monospace;pointer-events:none}
+.att-adv-line{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.4rem;padding:.4rem .6rem;border-radius:10px;font-size:10.5px;color:#6ee7b7;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.3)}
+.att-adv-line strong{font-weight:800;font-family:ui-monospace,monospace}
 </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center px-4 py-8">
@@ -2544,6 +2550,21 @@
             </div>`;
         }
 
+        // when the month in "My records" changes, the attendance calendar follows it
+        function syncCalendarToRecords() {
+            const sel = document.getElementById('dashboard-month-filter');
+            if (!sel || sel.value === 'ALL' || attYear === null) return;
+            const m = parseInt(sel.value);
+            attMonth = m;
+            attYear = monthFilterYear(m);
+            attSelectedKey = null;
+            renderAttendanceCalendar();
+        }
+        document.addEventListener('change', e => { if (e.target && e.target.id === 'dashboard-month-filter') syncCalendarToRecords(); });
+
+        function attAdvanceOf(l) { return parseFloat(l.payment_advance_taken || 0) || 0; }
+        function attMoneyShort(n) { return n >= 1000 ? (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k' : String(Math.round(n)); }
+
         function renderAttendanceCalendar() {
             const gridEl = document.getElementById('att-grid');
             if (!gridEl) return;
@@ -2566,6 +2587,11 @@
                 if (d.getFullYear() === attYear && d.getMonth() === attMonth) (byDay[attLogKey(l)] = byDay[attLogKey(l)] || []).push(l);
             });
 
+            const advByKey = {};
+            (Array.isArray(activeShiftLogs) ? activeShiftLogs : []).forEach(l => {
+                const amt = attAdvanceOf(l);
+                if (amt > 0) { const k = attLogKey(l); advByKey[k] = (advByKey[k] || 0) + amt; }
+            });
             const first = new Date(attYear, attMonth, 1).getDay();
             const daysInMonth = new Date(attYear, attMonth + 1, 0).getDate();
             const todayKey = attKey(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2583,7 +2609,8 @@
                 if (approved.length && sumShiftPayUnits(approved) < 1) cls += ' att-half';
                 if (key === todayKey) cls += ' att-today';
                 if (key === attSelectedKey) cls += ' att-selected';
-                html += `<button type="button" class="${cls}" ${isFuture && !st ? 'disabled' : `onclick="attSelectDay('${key}')"`}>${d}</button>`;
+                const dayAdv = advByKey[key] || 0;
+                html += `<button type="button" class="${cls}" ${isFuture && !st ? 'disabled' : `onclick="attSelectDay('${key}')"`}>${d}${dayAdv > 0 ? `<span class="att-adv" title="Mid-day advance received">+${attMoneyShort(dayAdv)}</span>` : ''}</button>`;
             }
             gridEl.innerHTML = html;
 
@@ -2626,6 +2653,7 @@
                         <p class="font-bold text-slate-100 truncate">${attEsc(l.site_location || 'Field Location Site')}</p>${badge(l.status)}
                     </div>
                     <p class="text-[10px] text-slate-400 font-mono mt-1">${fmtTime(l.punch_in_time)} &rarr; ${l.status === 'Active' ? 'on shift' : fmtTime(l.punch_out_time)}${units < 1 ? ' &middot; half day' : ''}</p>
+                    ${attAdvanceOf(l) > 0 ? `<p class="att-adv-line"><span>Mid-day advance received</span><strong>+ ₹${attAdvanceOf(l).toLocaleString('en-IN')}</strong></p>` : ''}
                     ${reason}${attShiftPhotosHtml(l)}${attExpenseHtml(l)}${fixBtn}
                 </div>`;
             }).join('') + expenseOnlyLogs.map(l => {
@@ -2633,6 +2661,7 @@
                     ? `<button onclick="openCorrectionModal('${attEsc(l.id)}')" class="mt-2 w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-1.5 rounded-lg text-[10px] uppercase tracking-wider cursor-pointer">Edit &amp; Resubmit</button>` : '';
                 return `<div class="rounded-lg bg-slate-800/60 p-2.5 mb-2 last:mb-0">
                     <p class="font-bold text-slate-100 truncate">${attEsc(l.site_location || 'Expense Entry')} <span class="text-[9px] text-slate-400 font-mono uppercase">&middot; expense only</span></p>
+                    ${attAdvanceOf(l) > 0 ? `<p class="att-adv-line"><span>Mid-day advance received</span><strong>+ ₹${attAdvanceOf(l).toLocaleString('en-IN')}</strong></p>` : ''}
                     ${attExpenseHtml(l) || '<p class="text-[10px] text-slate-400 mt-1">No expense amount recorded.</p>'}${fixBtn}
                 </div>`;
             }).join('');
