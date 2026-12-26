@@ -5233,6 +5233,21 @@
                         </div>
                     </div>
                 </div>
+
+                <div>
+                    <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mid-day advance received (staff) &mdash; ${monthLabel}</h4>
+                    ${(() => {
+                        const byDate = {};
+                        monthShifts.forEach(s => { const amt = parseFloat(s.payment_advance_taken || 0); if (amt > 0) { const k = (s.punch_in_time || s.created_at || '').slice(0, 10); byDate[k] = (byDate[k] || 0) + amt; } });
+                        const keys = Object.keys(byDate).sort();
+                        const total = keys.reduce((n, k) => n + byDate[k], 0);
+                        if (!keys.length) return '<p class="text-xs text-slate-400 italic">No mid-day advance reported in this month.</p>';
+                        return `<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
+                            <div class="flex items-center justify-between text-xs font-bold text-emerald-700"><span>Total</span><span class="font-mono">₹${total.toLocaleString('en-IN')}</span></div>
+                            <div class="mt-1.5 flex flex-wrap gap-1.5">${keys.map(k => `<span class="text-[10px] bg-white border border-emerald-200 text-emerald-700 rounded-md px-1.5 py-0.5 font-mono">${new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}: ₹${byDate[k].toLocaleString('en-IN')}</span>`).join('')}</div>
+                        </div>`;
+                    })()}
+                </div>
             `;
         }
 
@@ -5829,6 +5844,7 @@
                             </div>
                             ${log.material_notes ? `<p class="text-[9px] text-purple-700 mt-1 bg-white px-1.5 py-0.5 rounded border border-purple-100">Material Items: ${log.material_notes}</p>` : ''}
                             <div class="text-right text-[11px] pt-1 border-t border-purple-200/40 font-bold text-slate-700">Total Expenses: ₹${totalExpensesCombined.toLocaleString('en-IN')}</div>
+                            ${parseFloat(log.payment_advance_taken || 0) > 0 ? `<div class="flex items-center justify-between text-[11px] font-bold rounded-lg px-2 py-1.5 mt-1 bg-emerald-50 border border-emerald-200 text-emerald-700"><span>Mid-day advance received</span><span class="font-mono">+ ₹${parseFloat(log.payment_advance_taken).toLocaleString('en-IN')}</span></div>` : ''}
                         </div>
                         <div class="flex items-center justify-center gap-3 md:col-span-1">
                             <div class="flex flex-col items-center">
