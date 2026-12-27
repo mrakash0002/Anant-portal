@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ApexFunded | Futures Prop Firm: 1-Step, 2-Step & Instant Funding on MT5</title>
+<meta name="description" content="Trade funded futures accounts up to $100K on MT5. Evaluation and instant funding, up to 100% profit split, weekly payouts, no hidden fees." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:'DM Sans',system-ui,sans-serif;background:#f6f5f1;color:#14181f}
+  .mono{font-family:'DM Mono',monospace}
+  .chip-on{background:#14181f;color:#fff}
+  .chip-off{background:#fff;color:#4b5563;border:1px solid #e2e0d8}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style id="apex-theme">
+:root{--ink:#17123a;--violet:#5b3df5;--violet2:#7357ff;--violet-d:#3a22b8;--lime:#c8f031;--lav:#f0edff;--line:#e4e0fa;--paper:#f6f4ff;
+--lift:0 1px 0 #fff inset,0 1px 2px rgba(23,18,58,.06),0 10px 24px -10px rgba(23,18,58,.16),0 28px 48px -28px rgba(91,61,245,.22)}
+body{background:radial-gradient(900px 500px at 92% -10%,#e2dbff 0,transparent 60%),radial-gradient(700px 420px at -10% 35%,#f1ffc7 0,transparent 55%),var(--paper)!important;color:var(--ink)}
+h1,h2,h3{font-family:'Space Grotesk','DM Sans','Plus Jakarta Sans',system-ui,sans-serif!important;letter-spacing:-.02em}
+header.sticky,header.bg-white{background:rgba(246,244,255,.88)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)!important}
+/* soft 3D surfaces */
+.bg-white.rounded-2xl:not(button):not(select):not(input),.bg-white.rounded-xl:not(button):not(select):not(input){border:1px solid var(--line)!important;box-shadow:var(--lift)!important;border-radius:18px!important;transition:transform .25s,box-shadow .25s}
+.bg-slate-50.rounded-xl,.bg-slate-50.rounded-2xl{background:linear-gradient(180deg,#f3f1ff,#faf9ff)!important;border:1px solid var(--line)!important;box-shadow:inset 0 2px 4px rgba(23,18,58,.06)!important;border-radius:14px!important}
+article.bg-white:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-3deg) translateY(-6px);box-shadow:0 1px 0 #fff inset,0 20px 40px -12px rgba(23,18,58,.25),0 40px 60px -30px rgba(91,61,245,.35)!important}
+#plans-grid{perspective:1200px}
+/* colours */
+.bg-emerald-600{background:var(--violet)!important}.hover\:bg-emerald-700:hover{background:var(--violet-d)!important}
+.text-emerald-700,.text-emerald-600{color:var(--violet)!important}
+.text-emerald-400,.text-emerald-300,.text-amber-400{color:var(--lime)!important}
+.bg-emerald-50{background:var(--lav)!important}.border-emerald-200,.border-emerald-600{border-color:#b9aaff!important}.text-emerald-900{color:var(--ink)!important}
+aside.bg-slate-900{background:linear-gradient(170deg,#2a2070,var(--ink))!important}
+.bg-\[\#14181f\]{background:var(--ink)!important}.text-amber-700{color:var(--violet)!important}.bg-amber-100{background:#eefab0!important}.text-amber-800{color:var(--ink)!important}
+#payouts{background:radial-gradient(600px 300px at 80% 0,#5b3df5aa,transparent 70%),var(--ink)!important}
+/* 3D buttons */
+button.bg-emerald-600,a.bg-emerald-600,button.bg-slate-900,a.bg-slate-900,button.bg-amber-400,a.bg-amber-400,button.bg-\[\#14181f\],a.bg-\[\#14181f\]{border:0!important;border-radius:12px!important;color:#fff;transition:transform .12s,box-shadow .12s,filter .12s}
+button.bg-emerald-600,a.bg-emerald-600{background:linear-gradient(180deg,var(--violet2),var(--violet))!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 4px 0 var(--violet-d),0 12px 18px -8px rgba(91,61,245,.55)!important}
+button.bg-slate-900,a.bg-slate-900,button.bg-\[\#14181f\],a.bg-\[\#14181f\]{background:linear-gradient(180deg,#2b2470,var(--ink))!important;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 0 #080520,0 12px 18px -8px rgba(23,18,58,.6)!important}
+button.bg-amber-400,a.bg-amber-400{background:linear-gradient(180deg,#dcf95f,var(--lime))!important;color:var(--ink)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 4px 0 #8fae12,0 12px 18px -8px rgba(143,174,18,.6)!important}
+button.bg-emerald-600:hover,a.bg-emerald-600:hover,button.bg-slate-900:hover,a.bg-slate-900:hover,button.bg-amber-400:hover,a.bg-amber-400:hover{transform:translateY(-2px);filter:brightness(1.06)}
+button.bg-emerald-600:active,a.bg-emerald-600:active,button.bg-slate-900:active,a.bg-slate-900:active,button.bg-amber-400:active,a.bg-amber-400:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)!important}
+button[disabled]{background:#d9d6ea!important;box-shadow:none!important;color:#8b86a8!important;transform:none!important;cursor:not-allowed}
+.nav-item,.admin-nav{box-shadow:none!important;border:0!important;border-radius:12px!important;transform:none!important;filter:none!important}
+.nav-item.bg-emerald-600,.admin-nav.bg-emerald-600{background:linear-gradient(180deg,var(--violet2),var(--violet))!important;color:#fff!important}
+button.border-2.rounded-xl{background:#fff;transition:transform .12s,box-shadow .12s;box-shadow:0 1px 2px rgba(23,18,58,.06)}
+button.border-2.rounded-xl:hover{transform:translateY(-2px)}
+button.border-emerald-600.rounded-xl{box-shadow:0 0 0 4px rgba(91,61,245,.14),0 12px 20px -10px rgba(91,61,245,.45)!important}
+.chip-on{background:linear-gradient(180deg,var(--violet2),var(--violet))!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 var(--violet-d),0 8px 14px -6px rgba(91,61,245,.5)}
+.chip-off{border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:0 2px 0 var(--line)}
+button.bg-slate-900.rounded-full{box-shadow:0 3px 0 #080520!important}
+input,select,textarea{border:1px solid #d6d0f5!important;border-radius:12px!important;background:#fff;box-shadow:inset 0 1px 2px rgba(23,18,58,.05)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--violet)!important;box-shadow:0 0 0 4px rgba(91,61,245,.15)!important}
+/* custom dropdown */
+.sr-only-select{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+.ui-select{position:relative;display:inline-block;max-width:100%;min-width:0}.ui-select.blk{display:block}
+.ui-select-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:.62rem .9rem;border-radius:12px;background:#fff;border:1px solid #d6d0f5;font-size:.8rem;font-weight:600;color:var(--ink);text-align:left;box-shadow:0 1px 0 #fff inset,0 3px 0 var(--line),0 8px 14px -8px rgba(23,18,58,.2)}
+.ui-select-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ui-select-btn svg{flex:none;transition:transform .2s}.ui-select.open svg{transform:rotate(180deg)}
+.ui-select-list{position:absolute;z-index:60;top:calc(100% + 8px);left:0;min-width:100%;width:max-content;max-width:min(92vw,460px);max-height:300px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 24px 48px -12px rgba(23,18,58,.35)}
+.ui-opt{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:.7rem .8rem;border-radius:10px;font-size:.8rem;font-weight:600;color:var(--ink);text-align:left}
+.ui-opt:hover{background:var(--lav)}.ui-opt i{font-style:normal;color:var(--violet);opacity:0}.ui-opt.on{background:var(--lav)}.ui-opt.on i{opacity:1}
+body.ui-sheet-open::after{content:"";position:fixed;inset:0;background:rgba(23,18,58,.45);z-index:55}
+@media(max-width:640px){.ui-select-list{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none;border-radius:20px;padding:10px}.ui-opt{padding:.95rem .9rem;font-size:.9rem}}
+/* KYC steps */
+.kyc-steps{display:flex;gap:6px;align-items:center;font-size:11px;font-weight:700;color:#8b86a8}
+.kyc-steps li{display:flex;align-items:center;gap:6px;flex:1}.kyc-steps li:not(:last-child)::after{content:"";height:2px;flex:1;background:var(--line)}
+.kyc-steps b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.kyc-steps li.on{color:var(--ink)}.kyc-steps li.on b{background:linear-gradient(180deg,var(--violet2),var(--violet));color:#fff;border:0;box-shadow:0 3px 0 var(--violet-d)}
+/* certificate */
+.cert{max-width:780px;margin:0 auto;padding:12px;border-radius:24px;background:linear-gradient(145deg,#2a2070,var(--ink));box-shadow:0 40px 60px -30px rgba(23,18,58,.6),0 2px 0 rgba(255,255,255,.2) inset;transform:perspective(1400px) rotateX(2.5deg);transition:transform .4s}
+.cert:hover{transform:perspective(1400px) rotateX(0)}
+.cert-inner{position:relative;background:linear-gradient(180deg,#fffefa,#faf6ea);border-radius:14px;outline:1px solid #cdb872;outline-offset:-12px;border:1px solid #e6d9a8;padding:56px 36px 40px;text-align:center}
+.cert-seal{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk',sans-serif;color:#5a430c;background:radial-gradient(circle at 30% 25%,#fff3b8,#d4aa3c 55%,#a87c1a);box-shadow:0 8px 14px -4px rgba(120,86,10,.55),0 0 0 4px #fff,0 0 0 5px #cdb872}
+.cert-kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:#8a6a1d}
+.cert-title{font-size:clamp(1.9rem,5vw,2.8rem);margin-top:10px;color:var(--ink)}
+.cert-sub{margin-top:22px;font-size:13px;color:#6b6788}
+.cert-name{margin:8px auto 0;max-width:480px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.6rem,4.5vw,2.3rem);padding-bottom:10px;border-bottom:1px solid #d9c98a;color:var(--violet)}
+.cert-body{margin:20px auto 0;max-width:520px;font-size:14px;line-height:1.7;color:#4a4668}.cert-body b{color:var(--ink)}
+.cert-foot{margin-top:30px;padding-top:20px;border-top:1px solid #eadfb4;display:flex;flex-wrap:wrap;justify-content:space-around;gap:18px;font-size:11px;color:#6b6788}
+.cert-foot b,.cert-foot i{display:block;font-size:14px;color:var(--ink);font-style:normal}.cert-foot i{font-family:'Brush Script MT','Segoe Script',cursive;font-size:22px;font-style:italic}
+@media print{body{background:#fff!important}.cert{transform:none;box-shadow:none;background:#fff;padding:0}}
+/* hero 3D */
+.scene{perspective:1000px;min-height:340px;display:grid;place-items:center}
+.tilt{position:relative;width:min(320px,88%);height:250px;transform-style:preserve-3d;transition:transform .15s;transform:rotateX(14deg) rotateY(-20deg)}
+.slab{position:absolute;inset:0;border-radius:22px}
+.slab.back{background:linear-gradient(145deg,#dcf95f,var(--lime));transform:translateZ(-64px) translate(30px,30px);box-shadow:0 30px 40px -20px rgba(23,18,58,.35)}
+.slab.mid{background:linear-gradient(145deg,var(--violet2),var(--violet-d));transform:translateZ(-32px) translate(15px,15px)}
+.slab.front{background:linear-gradient(180deg,#fff,#f6f4ff);padding:20px;border:1px solid var(--line);box-shadow:0 30px 40px -20px #17123a66}
+.pill{background:var(--ink);color:var(--lime);border-radius:99px;padding:2px 10px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:14px}.bars i{flex:1;background:linear-gradient(180deg,var(--violet2),var(--violet));border-radius:4px 4px 0 0}
+.coin{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#effca0,var(--lime) 60%,#9dbb16);display:grid;place-items:center;font-weight:700;box-shadow:0 12px 18px -6px rgba(23,18,58,.45);animation:bob 3.4s ease-in-out infinite}
+.coin.c1{right:-26px;top:-24px;transform:translateZ(90px)}.coin.c2{left:-22px;bottom:-18px;transform:translateZ(70px);background:radial-gradient(circle at 30% 25%,#fff,#ddd7f7);animation-delay:-1.6s}
+@keyframes bob{50%{margin-top:-10px}}
+@media (prefers-reduced-motion:reduce){.coin{animation:none}article.bg-white:hover{transform:none}}
+</style>
+
+<meta property="og:title" content="ApexFunded | Futures prop firm: get funded up to $100K" />
+<meta property="og:description" content="1-Step, 2-Step and instant funded futures accounts on MT5. Up to 100% profit split, fixed rules and fast payouts." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#5b3df5" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ApexFunded","url":"https://www.yourdomain.com/","email":"support@apexfunded.com","description":"Futures prop trading firm offering evaluation and instant funded accounts on MT5."}</script>
+</head>
+<body class="min-h-screen flex flex-col">
+<div id="site-header"></div>
+
+<main class="flex-1">
+<section class="max-w-6xl mx-auto px-5 pt-16 pb-12 grid lg:grid-cols-5 gap-10 items-center">
+  <div class="lg:col-span-3">
+    <p class="text-sm font-bold text-amber-700">Futures prop trading on MT5</p>
+    <h1 class="mt-3 text-4xl sm:text-5xl font-bold leading-[1.1] tracking-tight">Get funded up to $100K. Keep up to 100% of what you make.</h1>
+    <p class="mt-5 text-lg text-stone-600 max-w-xl">Pass a 1-Step or 2-Step evaluation, or skip it with an instant funded account. Fixed rules, fast payouts, and the same MT5 you already use.</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#challenges" class="px-6 py-3 rounded-md bg-[#14181f] text-white font-bold hover:bg-black">See challenges</a>
+      <a href="#payouts" class="px-6 py-3 rounded-md border border-stone-300 font-bold hover:bg-white">How payouts work</a>
+    </div>
+  </div>
+  <div class="lg:col-span-2 scene"><div class="tilt" id="tilt">
+  <div class="slab back"></div><div class="slab mid"></div>
+  <div class="slab front">
+    <div class="flex justify-between text-xs font-bold"><span>FUNDED · $100K</span><span class="pill">MT5</span></div>
+    <div class="mono text-4xl font-bold mt-4">$108,420</div>
+    <div class="text-xs text-stone-500">Example account balance</div>
+    <div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:100%"></i></div>
+    <div class="flex justify-between text-xs mt-3"><span>Split <b>100%</b></span><span>Payout <b>Tuesday</b></span></div>
+  </div>
+  <div class="coin c1">100%</div><div class="coin c2">$</div>
+</div></div>
+</section>
+
+<section id="challenges" class="max-w-6xl mx-auto px-5 py-12">
+  <h2 class="text-3xl font-bold tracking-tight">Pick your challenge</h2>
+  <p class="text-stone-600 mt-2">One fee, no subscriptions. Fee is refunded with your first payout on evaluation accounts.</p>
+  <div class="mt-6 flex flex-wrap gap-6">
+    <div>
+      <div class="text-xs font-bold text-stone-500 mb-2">PROGRAM</div>
+      <div id="type-chips" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div>
+      <div class="text-xs font-bold text-stone-500 mb-2">ACCOUNT SIZE</div>
+      <div id="size-chips" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+  <div id="plans-grid" class="mt-8 grid md:grid-cols-2 xl:grid-cols-4 gap-5"></div>
+</section>
+
+<section id="payouts" class="bg-[#14181f] text-white py-16">
+  <div class="max-w-6xl mx-auto px-5">
+    <h2 class="text-3xl font-bold tracking-tight">You choose how often you get paid</h2>
+    <p class="text-stone-400 mt-2 max-w-2xl">Funded traders pick a payout schedule. The slower you withdraw, the more of the profit you keep.</p>
+    <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="rounded-xl bg-white/5 border border-white/10 p-5"><div class="text-4xl font-bold mono text-amber-400">60%</div><div class="font-bold mt-2">Weekly</div><p class="text-sm text-stone-400 mt-1">Paid every Tuesday.</p></div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-5"><div class="text-4xl font-bold mono text-amber-400">80%</div><div class="font-bold mt-2">Bi-weekly</div><p class="text-sm text-stone-400 mt-1">Every two weeks.</p></div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-5"><div class="text-4xl font-bold mono text-amber-400">90%</div><div class="font-bold mt-2">On-demand</div><p class="text-sm text-stone-400 mt-1">Request any time once the consistency rule is met.</p></div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-5"><div class="text-4xl font-bold mono text-amber-400">100%</div><div class="font-bold mt-2">Monthly</div><p class="text-sm text-stone-400 mt-1">Full profit, once a month.</p></div>
+    </div>
+    <p class="text-sm text-stone-400 mt-6">Withdraw by USDT (TRC20) or bank wire. Minimum payout is 1% of the starting balance.</p>
+  </div>
+</section>
+
+<section id="rules" class="max-w-6xl mx-auto px-5 py-16">
+  <h2 class="text-3xl font-bold tracking-tight">Trading rules, in plain English</h2>
+  <a href="rules.html" class="inline-block mt-2 text-sm font-bold" style="color:#5b3df5">Read the full rulebook →</a>
+  <div class="mt-8 grid md:grid-cols-3 gap-5 text-sm">
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Daily loss and max drawdown</h3><p class="text-stone-600 mt-2">Every plan lists its daily loss limit and total drawdown in dollars. Drawdown is static, end-of-day trailing, or trailing to breakeven, shown on the card.</p></div>
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Consistency</h3><p class="text-stone-600 mt-2">No single day can make up more than the plan's cap of your total profit. Plans with no cap say so.</p></div>
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Instruments</h3><p class="text-stone-600 mt-2">Trade ES, NQ, GC, CL and YM on MT5. EAs and bots are allowed. News trading and weekend holding depend on the plan.</p></div>
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Minimum profitable days</h3><p class="text-stone-600 mt-2">Each plan lists the number of profitable days needed before a payout. There is no time limit to reach it.</p></div>
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Scaling</h3><p class="text-stone-600 mt-2">Consistent funded traders can move up to a larger account and a higher split after each approved payout cycle.</p></div>
+    <div class="bg-white rounded-xl border border-stone-200 p-6"><h3 class="font-bold text-base">Verification</h3><p class="text-stone-600 mt-2">Complete KYC in the trader portal before your first payout. Approval usually follows once documents are reviewed.</p></div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-5 py-16">
+  <p class="eyebrow">Why ApexFunded</p><h2 class="mt-2 text-3xl font-bold tracking-tight">Built to be easy to trust</h2>
+  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">Rules shown before you pay</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Every limit is listed in dollars on the plan card. No fine print, and no changes after you buy.</p></div><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">Fee refunded on evaluations</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Your evaluation fee comes back with your first approved payout.</p></div><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">You choose your payout schedule</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Weekly, bi-weekly, on-demand or monthly, with a higher split the longer you wait.</p></div><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">No time limits</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Take the time your strategy needs. There are no monthly fees to keep an account open.</p></div><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">Grow with scaling</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Consistent traders can move up to a larger account. <a class="font-bold underline" href="scaling.html">See the scaling plan</a>.</p></div><div class="bg-white rounded-2xl p-6"><h3 class="font-bold text-lg">A real team behind it</h3><p class="text-sm text-stone-600 mt-2 leading-relaxed">Questions get answered by people. Visit the <a class="font-bold underline" href="help.html">help centre</a> or <a class="font-bold underline" href="contact.html">contact us</a>.</p></div></div></section>
+
+<section id="calculator" class="max-w-6xl mx-auto px-5 py-8">
+  <p class="eyebrow">Calculator</p><h2 class="mt-2 text-3xl font-bold tracking-tight">See what a challenge could pay</h2>
+  <p class="mt-2 text-stone-600">Pick a challenge and slide to a profit level. This is an illustration, not a promise of results.</p>
+  <div class="mt-8 grid lg:grid-cols-5 gap-6">
+    <div class="lg:col-span-2 bg-white rounded-2xl p-6 space-y-6">
+      <div><div class="text-xs font-bold text-stone-500 mb-2">CHALLENGE</div><div id="calc-chips" class="flex flex-wrap gap-2"></div></div>
+      <div><div class="flex justify-between text-xs font-bold text-stone-500 mb-2"><span>PROFIT YOU MAKE</span><span id="calc-pct" class="mono text-base" style="color:#5b3df5"></span></div>
+      <input id="calc-range" type="range" min="1" max="20" value="6" class="w-full" style="accent-color:#5b3df5" /></div>
+      <dl id="calc-facts" class="text-sm"></dl>
+    </div>
+    <div id="calc-out" class="lg:col-span-3 rounded-2xl p-6 sm:p-8 text-white" style="background:radial-gradient(500px 260px at 85% 0,#7357ffbb,transparent 70%),#17123a;box-shadow:0 30px 50px -25px rgba(23,18,58,.6)"></div>
+  </div>
+</section>
+
+<section id="faq" class="bg-white border-t border-stone-200 py-16">
+  <div class="max-w-3xl mx-auto px-5">
+    <h2 class="text-3xl font-bold tracking-tight">Questions traders ask</h2>
+    <div id="faq-list" class="mt-8 divide-y divide-stone-200 border-y border-stone-200"></div>
+  </div>
+</section>
+<section class="max-w-6xl mx-auto px-5 mt-16"><div class="rounded-3xl p-10 sm:p-14 text-white text-center" style="background:radial-gradient(500px 240px at 80% 0,#7357ffcc,transparent 70%),#17123a;box-shadow:0 30px 50px -25px rgba(23,18,58,.6)"><h2 class="text-3xl sm:text-4xl font-bold">Ready to get funded?</h2><p class="mt-3 text-stone-300">Pick a challenge and start trading today.</p><a href="#challenges" class="inline-block mt-7 px-7 py-3.5 rounded-xl bg-amber-400 text-black font-bold">View challenges</a></div></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script>
+const STORAGE_KEYS = {
+  PLANS: 'apex_plans',
+  USERS: 'apex_users',
+  ACCOUNTS: 'apex_accounts',
+  TRADES: 'apex_trades',
+  KYC: 'apex_kyc',
+  PAYOUTS: 'apex_payouts',
+  SESSION: 'apex_session',
+  PENDING_PLAN: 'apex_pending_plan'
+};
+
+const DEFAULT_PLANS = [
+  {
+    id: 'eval-50k-std',
+    name: '50K 2-Step Standard',
+    type: 'Evaluation',
+    model: '2-Step Standard',
+    platform: 'MT5 / Futures',
+    accountSize: 50000,
+    fee: 189,
+    profitTarget: 4000,
+    dailyLossLimit: 2000,
+    maxDrawdown: 3000,
+    drawdownMode: 'EOD Trailing',
+    consistencyCap: 35,
+    minProfitableDays: 3,
+    profitSplit: 90,
+    newsAllowed: true,
+    weekendHolding: false,
+    badge: 'Popular Evaluation'
+  },
+  {
+    id: 'eval-100k-flex',
+    name: '100K 1-Step Flex',
+    type: 'Evaluation',
+    model: '1-Step Flex',
+    platform: 'MT5 / Futures',
+    accountSize: 100000,
+    fee: 329,
+    profitTarget: 7500,
+    dailyLossLimit: 3500,
+    maxDrawdown: 5000,
+    drawdownMode: 'Static',
+    consistencyCap: 0,
+    minProfitableDays: 2,
+    profitSplit: 90,
+    newsAllowed: true,
+    weekendHolding: false,
+    badge: '1-Step Target'
+  },
+  {
+    id: 'insta-50k-zero',
+    name: '50K Zero / Instant Master',
+    type: 'Insta Funded',
+    model: 'Zero / Instant Master',
+    platform: 'MT5 / Futures',
+    accountSize: 50000,
+    fee: 449,
+    profitTarget: 0,
+    dailyLossLimit: 1800,
+    maxDrawdown: 3000,
+    drawdownMode: 'Trailing to Breakeven',
+    consistencyCap: 15,
+    minProfitableDays: 5,
+    profitSplit: 85,
+    newsAllowed: false,
+    weekendHolding: false,
+    badge: 'Direct Funded'
+  },
+  {
+    id: 'insta-100k-pro',
+    name: '100K Instant Pro',
+    type: 'Insta Funded',
+    model: '2-Step Pro',
+    platform: 'MT5 / Futures',
+    accountSize: 100000,
+    fee: 799,
+    profitTarget: 0,
+    dailyLossLimit: 3000,
+    maxDrawdown: 6000,
+    drawdownMode: 'EOD Trailing',
+    consistencyCap: 20,
+    minProfitableDays: 5,
+    profitSplit: 100,
+    newsAllowed: true,
+    weekendHolding: false,
+    badge: 'Up to 100% Split'
+  }
+];
+
+const DEFAULT_USERS = [
+  {
+    id: 'usr-trader-01',
+    name: 'Arjun Nair',
+    email: 'trader@apexfunded.com',
+    password: 'trader123',
+    role: 'trader',
+    country: 'India',
+    phone: '+91 98450 11223',
+    payoutMethod: 'USDT (TRC20)',
+    payoutAddress: 'T9xK8mP2vR7wQ4nL6zB1cY3hJ5dF8gA2eM'
+  },
+  {
+    id: 'usr-admin-01',
+    name: 'Apex Risk Desk',
+    email: 'admin@apexfunded.com',
+    password: 'admin123',
+    role: 'admin',
+    country: 'Global',
+    phone: '+91 80 4120 8890',
+    payoutMethod: 'Treasury Wire / USDT',
+    payoutAddress: 'TREASURY-VAULT-01'
+  }
+];
+
+const DEFAULT_ACCOUNTS = [
+  {
+    id: 'ACC-50841',
+    userId: 'usr-trader-01',
+    planId: 'eval-50k-std',
+    planName: '50K 2-Step Standard',
+    type: 'Evaluation',
+    model: '2-Step Standard',
+    phase: 'Phase 1',
+    status: 'Active',
+    initialBalance: 50000,
+    currentBalance: 52450,
+    equity: 52450,
+    dailyLossLimit: 2000,
+    maxDrawdown: 3000,
+    drawdownMode: 'EOD Trailing',
+    profitTarget: 4000,
+    consistencyCap: 35,
+    profitSplit: 90,
+    mt5Login: '88410291',
+    mt5Password: 'ApexFut#902',
+    mt5Server: 'ApexFunded-MT5-Live01',
+    createdAt: '2026-12-02'
+  },
+  {
+    id: 'ACC-90214',
+    userId: 'usr-trader-01',
+    planId: 'insta-50k-zero',
+    planName: '50K Zero / Instant Master',
+    type: 'Insta Funded',
+    model: 'Zero / Instant Master',
+    phase: 'Funded',
+    status: 'Active',
+    initialBalance: 50000,
+    currentBalance: 51920,
+    equity: 51920,
+    dailyLossLimit: 1800,
+    maxDrawdown: 3000,
+    drawdownMode: 'Trailing to Breakeven',
+    profitTarget: 0,
+    consistencyCap: 15,
+    profitSplit: 85,
+    mt5Login: '88410544',
+    mt5Password: 'InstaZero#544',
+    mt5Server: 'ApexFunded-MT5-Funded02',
+    createdAt: '2026-12-06'
+  }
+];
+
+const DEFAULT_TRADES = [
+  { id: 'TRD-101', accountId: 'ACC-50841', symbol: 'NQ', side: 'Buy', contracts: 2, entry: '21420.50', exit: '21448.00', pnl: 1100, date: '2026-12-10', note: 'NY session breakout' },
+  { id: 'TRD-102', accountId: 'ACC-50841', symbol: 'ES', side: 'Sell', contracts: 3, entry: '6042.25', exit: '6035.50', pnl: 1012.5, date: '2026-12-12', note: 'London sweep reversal' },
+  { id: 'TRD-103', accountId: 'ACC-50841', symbol: 'GC', side: 'Buy', contracts: 1, entry: '2712.0', exit: '2715.375', pnl: 337.5, date: '2026-12-15', note: 'Gold pullback continuation' },
+  { id: 'TRD-201', accountId: 'ACC-90214', symbol: 'NQ', side: 'Buy', contracts: 2, entry: '21390.00', exit: '21409.50', pnl: 780, date: '2026-12-11', note: 'Steady morning trend' },
+  { id: 'TRD-202', accountId: 'ACC-90214', symbol: 'ES', side: 'Buy', contracts: 2, entry: '6028.00', exit: '6037.40', pnl: 940, date: '2026-12-13', note: 'Index session hold' },
+  { id: 'TRD-203', accountId: 'ACC-90214', symbol: 'CL', side: 'Sell', contracts: 1, entry: '71.40', exit: '71.20', pnl: 200, date: '2026-12-16', note: 'Crude inventory fade' }
+];
+
+const DEFAULT_KYC = [
+  {
+    id: 'KYC-771',
+    userId: 'usr-trader-01',
+    fullName: 'Arjun Nair',
+    docType: 'Passport / Government ID',
+    docNumber: 'XXXX-XXXX-4912',
+    country: 'India',
+    status: 'Approved',
+    submittedAt: '2026-12-03',
+    notes: 'Verified by Risk Desk'
+  }
+];
+
+const DEFAULT_PAYOUTS = [
+  {
+    id: 'PAY-301',
+    userId: 'usr-trader-01',
+    accountId: 'ACC-90214',
+    amount: 750,
+    method: 'USDT (TRC20)',
+    destination: 'T9xK8mP2vR7wQ4nL6zB1cY3hJ5dF8gA2eM',
+    status: 'Approved',
+    txRef: 'TX-9948201948',
+    requestedAt: '2026-12-14'
+  }
+];
+
+function ensureStoreSeeded() {
+  const seedIfMissing = (key, val) => {
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+  };
+  seedIfMissing(STORAGE_KEYS.PLANS, DEFAULT_PLANS);
+  seedIfMissing(STORAGE_KEYS.USERS, DEFAULT_USERS);
+  seedIfMissing(STORAGE_KEYS.ACCOUNTS, DEFAULT_ACCOUNTS);
+  seedIfMissing(STORAGE_KEYS.TRADES, DEFAULT_TRADES);
+  seedIfMissing(STORAGE_KEYS.KYC, DEFAULT_KYC);
+  seedIfMissing(STORAGE_KEYS.PAYOUTS, DEFAULT_PAYOUTS);
+}
+
+function readStore(key, fallback) {
+  ensureStoreSeeded();
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function writeStore(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function fmtCurrency(num) {
+  const n = Number(num || 0);
+  const sign = n < 0 ? '-' : '';
+  return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function calcConsistency(trades, accountId) {
+  const acctTrades = trades.filter(t => t.accountId === accountId && Number(t.pnl) > 0);
+  const totalProfit = acctTrades.reduce((acc, t) => acc + Number(t.pnl), 0);
+  if (totalProfit <= 0) return { ratio: 0, bestDay: 0, totalProfit: 0 };
+  const byDate = {};
+  acctTrades.forEach(t => {
+    const d = t.date || 'Unknown';
+    byDate[d] = (byDate[d] || 0) + Number(t.pnl);
+  });
+  const bestDay = Math.max(...Object.values(byDate), 0);
+  return {
+    ratio: Math.round((bestDay / totalProfit) * 1000) / 10,
+    bestDay,
+    totalProfit
+  };
+}
+
+
+let activeType = 'All', activeSize = 'All';
+const FAQS = [
+  ['What is the difference between Evaluation and Insta Funded?', 'Evaluation accounts ask you to hit a profit target while respecting the daily loss and drawdown limits, then you are funded. Insta Funded accounts start funded straight away, with no target, but with a tighter consistency rule and a minimum number of profitable days.'],
+  ['Is there a time limit?', 'No. Take as long as you need to reach your target or your profitable days.'],
+  ['Is the challenge fee refundable?', 'On evaluation accounts the fee is refunded with your first approved payout.'],
+  ['Can I use EAs and bots?', 'Yes, as long as they follow the trading rules. Copy trading between accounts and latency arbitrage are not allowed.'],
+  ['How do I get paid?', 'Request a payout from the portal after KYC is approved. We pay by USDT (TRC20) or bank wire, on the schedule you pick.'],
+  ['Which platform do you use?', 'MetaTrader 5, with ES, NQ, GC, CL and YM available. Your login details appear in the portal as soon as your account is created.']
+];
+
+function chip(label, active, attr, val) {
+  return `<button type="button" ${attr}="${escapeHtml(val)}" class="${attr === 'data-type' ? 'type-chip' : 'size-chip'} px-4 py-2 rounded-full text-sm font-medium ${active ? 'chip-on' : 'chip-off'}">${escapeHtml(label)}</button>`;
+}
+
+function renderChips(plans) {
+  const sizes = [...new Set(plans.map(p => Number(p.accountSize)))].sort((a, b) => a - b);
+  document.getElementById('type-chips').innerHTML = ['All', 'Evaluation', 'Insta Funded'].map(t => chip(t === 'All' ? 'All programs' : t, activeType === t, 'data-type', t)).join('');
+  document.getElementById('size-chips').innerHTML = ['All', ...sizes].map(s => chip(s === 'All' ? 'Any size' : '$' + (s / 1000) + 'K', String(activeSize) === String(s), 'data-size', s)).join('');
+  document.querySelectorAll('.type-chip').forEach(b => b.onclick = () => { activeType = b.dataset.type; renderPlans(); });
+  document.querySelectorAll('.size-chip').forEach(b => b.onclick = () => { activeSize = b.dataset.size; renderPlans(); });
+}
+
+function row(label, value) {
+  return `<div class="flex justify-between gap-3 py-2 border-b border-stone-100 last:border-0"><dt class="text-stone-500">${label}</dt><dd class="font-medium text-right">${value}</dd></div>`;
+}
+
+function renderPlans() {
+  const plans = readStore(STORAGE_KEYS.PLANS, DEFAULT_PLANS);
+  renderChips(plans);
+  const list = plans.filter(p => (activeType === 'All' || p.type === activeType) && (activeSize === 'All' || String(p.accountSize) === String(activeSize)));
+  const grid = document.getElementById('plans-grid');
+  if (!list.length) { grid.innerHTML = '<p class="col-span-full text-stone-500">No challenges match these filters.</p>'; return; }
+  grid.innerHTML = list.map(p => {
+    const insta = p.type === 'Insta Funded';
+    const target = Number(p.profitTarget) > 0 ? fmtCurrency(p.profitTarget) : 'None';
+    const cons = Number(p.consistencyCap) > 0 ? p.consistencyCap + '% max day' : 'No rule';
+    return `
+    <article class="bg-white rounded-xl border border-stone-200 p-6 flex flex-col">
+      <div class="flex items-center justify-between text-xs font-bold">
+        <span class="${insta ? 'text-amber-700' : 'text-stone-500'}">${escapeHtml(p.type.toUpperCase())}</span>
+        ${p.badge ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">${escapeHtml(p.badge)}</span>` : ''}
+      </div>
+      <h3 class="text-xl font-bold mt-2">${escapeHtml(p.name)}</h3>
+      <div class="mt-3"><span class="text-3xl font-bold mono">${fmtCurrency(p.fee)}</span> <span class="text-sm text-stone-500">one-time</span></div>
+      <dl class="mt-4 text-sm flex-1">
+        ${row('Account size', fmtCurrency(p.accountSize))}
+        ${row('Profit target', target)}
+        ${row('Daily loss', fmtCurrency(p.dailyLossLimit))}
+        ${row('Max drawdown', fmtCurrency(p.maxDrawdown) + '<div class="text-xs text-stone-400">' + escapeHtml(p.drawdownMode) + '</div>')}
+        ${row('Consistency', cons)}
+        ${row('Profitable days', escapeHtml(p.minProfitableDays))}
+        ${row('News trading', p.newsAllowed ? 'Allowed' : 'Restricted')}
+        ${row('Weekend holding', p.weekendHolding ? 'Allowed' : 'No')}
+        ${row('Profit split', 'Up to ' + escapeHtml(p.profitSplit) + '%')}
+      </dl>
+      <button type="button" onclick="selectChallenge('${escapeHtml(p.id)}')" class="mt-5 w-full py-3 rounded-md font-bold ${insta ? 'bg-amber-400 hover:bg-amber-300 text-black' : 'bg-[#14181f] hover:bg-black text-white'}">Get funded</button>
+    </article>`;
+  }).join('');
+}
+
+function selectChallenge(id) {
+  localStorage.setItem(STORAGE_KEYS.PENDING_PLAN, id);
+  window.location.href = 'portal.html?plan=' + encodeURIComponent(id) + '&mode=signup';
+}
+
+document.getElementById('faq-list').innerHTML = FAQS.map(([q, a]) => `
+  <div><button type="button" class="faq-trigger w-full py-4 flex justify-between text-left font-bold"><span>${q}</span><span class="faq-icon mono text-stone-400">+</span></button>
+  <p class="hidden pb-4 text-stone-600 text-sm leading-relaxed">${a}</p></div>`).join('');
+document.querySelectorAll('.faq-trigger').forEach(t => t.onclick = () => {
+  const p = t.nextElementSibling, hide = p.classList.contains('hidden');
+  p.classList.toggle('hidden', !hide);
+  t.querySelector('.faq-icon').textContent = hide ? '−' : '+';
+});
+document.querySelector('.scene').addEventListener('mousemove',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;document.getElementById('tilt').style.transform=`rotateX(${14-y*22}deg) rotateY(${-20+x*30}deg)`});
+document.querySelector('.scene').addEventListener('mouseleave',()=>document.getElementById('tilt').style.transform='');
+renderPlans();
+
+const SPL=[['Weekly',60],['Bi-weekly',80],['On-demand',90],['Monthly',100]];let calcId=null,calcPct=6;
+function renderCalc(){const plans=readStore(STORAGE_KEYS.PLANS,DEFAULT_PLANS);if(!plans.length)return;
+if(!plans.find(p=>p.id===calcId))calcId=plans[0].id;const p=plans.find(x=>x.id===calcId);
+document.getElementById('calc-chips').innerHTML=plans.map(x=>'<button type="button" data-id="'+escapeHtml(x.id)+'" class="px-4 py-2 rounded-full text-sm font-medium '+(x.id===calcId?'chip-on':'chip-off')+'">'+escapeHtml(x.name)+'</button>').join('');
+const size=Number(p.accountSize),f=(l,v)=>'<div class="flex justify-between py-2.5 border-b" style="border-color:#ece8ff"><dt class="text-stone-500">'+l+'</dt><dd class="font-bold mono">'+v+'</dd></div>';
+document.getElementById('calc-facts').innerHTML=f('Account size',fmtCurrency(size))+f('Challenge fee',fmtCurrency(p.fee))+f('Profit target',Number(p.profitTarget)>0?fmtCurrency(p.profitTarget):'None')+f('Daily loss limit',fmtCurrency(p.dailyLossLimit))+f('Drawdown floor',fmtCurrency(size-Number(p.maxDrawdown)));
+calcOut();}
+function calcOut(){const plans=readStore(STORAGE_KEYS.PLANS,DEFAULT_PLANS),p=plans.find(x=>x.id===calcId);if(!p)return;
+const size=Number(p.accountSize),profit=Math.round(size*calcPct/100),refund=p.type==='Evaluation';
+document.getElementById('calc-pct').textContent=calcPct+'%';
+document.getElementById('calc-out').innerHTML='<div class="text-xs font-bold tracking-widest text-violet-300" style="color:#c8f031">YOUR PROFIT ON '+fmtCurrency(size)+'</div><div class="mono text-5xl font-bold mt-2">'+fmtCurrency(profit)+'</div><div class="mt-6 grid grid-cols-2 gap-3">'+SPL.map(s=>'<div class="rounded-xl p-4" style="background:rgba(255,255,255,.08)"><div class="text-xs text-stone-300">'+s[0]+' payout, '+s[1]+'%</div><div class="mono text-xl font-bold mt-1">'+fmtCurrency(Math.round(profit*s[1])/100)+'</div></div>').join('')+'</div><p class="mt-5 text-xs text-stone-300 leading-relaxed">'+(refund?'Your '+fmtCurrency(p.fee)+' evaluation fee is refunded with your first approved payout.':'Insta Funded fees are not refunded.')+' Payouts depend on the rules, consistency cap and verification. Not a guarantee of results.</p>';}
+document.getElementById('calc-chips').onclick=e=>{const b=e.target.closest('[data-id]');if(b){calcId=b.dataset.id;renderCalc()}};
+document.getElementById('calc-range').oninput=e=>{calcPct=Number(e.target.value);calcOut()};
+renderCalc();
+</script>
+<script src="site.js"></script>
+</body>
+</html>
