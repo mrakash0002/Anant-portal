@@ -198,6 +198,28 @@
 .dp-d.out{color:#64748B}
 .dp-d.now{box-shadow:inset 0 0 0 1px #34D399}
 .dp-d.on{background:linear-gradient(135deg,#d1863f,#b36f2a);color:#fff;box-shadow:0 8px 16px -8px rgba(209,134,63,.8)}
+
+/* ===== dropdown lists ===== */
+.sp-btn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;padding:.7rem .85rem;border-radius:12px;font-size:13px;font-weight:600;text-align:left;color:#E2E8F0;background:rgba(255,255,255,.08);border:1px solid rgba(147,180,221,.3);cursor:pointer;font-family:inherit}
+.sp-btn:hover{background:rgba(255,255,255,.13)}
+.sp-btn .sp-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-btn .sp-val.sp-empty{color:#94A3B8;font-weight:500}
+.sp-btn svg{flex:none;width:14px;height:14px;color:#94A3B8}
+.sp-card{width:100%;max-width:420px;max-height:80vh;display:flex;flex-direction:column;border-radius:24px;padding:1rem;color:#E2E8F0;background:linear-gradient(165deg,#1c3350 0%,#152740 55%,#10213a 100%);border:1px solid rgba(147,180,221,.25);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);animation:uiPop .2s cubic-bezier(.2,.8,.2,1)}
+.sp-title{font-size:14px;font-weight:800;color:#fff;margin:.15rem .25rem .7rem}
+.sp-search{width:100%;padding:.7rem .9rem;margin-bottom:.6rem;border-radius:12px;font-size:13px;color:#F1F5F9;background:rgba(255,255,255,.07);border:1px solid rgba(147,180,221,.28);outline:none;font-family:inherit}
+.sp-search:focus{border-color:#d1863f;box-shadow:0 0 0 3px rgba(209,134,63,.18)}
+.sp-list{overflow-y:auto;display:flex;flex-direction:column;gap:.35rem;padding-right:2px}
+.sp-opt{display:flex;align-items:center;gap:.7rem;width:100%;padding:.7rem .8rem;border-radius:14px;text-align:left;color:#E2E8F0;background:rgba(255,255,255,.05);border:1px solid rgba(147,180,221,.14);cursor:pointer;font-family:inherit}
+.sp-opt:hover{background:rgba(255,255,255,.1);border-color:rgba(147,180,221,.35)}
+.sp-opt.on{background:rgba(209,134,63,.18);border-color:#d1863f}
+.sp-opt.sp-placeholder{opacity:.7}
+.sp-ini{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#2f5a8f,#1e3a5f)}
+.sp-txt{flex:1;min-width:0}
+.sp-name{display:block;font-size:13.5px;font-weight:700;color:#F1F5F9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-sub{display:block;font-size:11px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-tick{flex:none;color:#e0a262;width:18px;height:18px}
+.sp-none{padding:1rem;text-align:center;font-size:12px;color:#94A3B8}
 </style>
 </head>
 <body class="min-h-screen p-4 sm:p-6">
@@ -1471,6 +1493,68 @@
     sync();synced.push(sync);
   }
   const run=()=>document.querySelectorAll('input[type="date"]').forEach(enhance);
+  run();setInterval(()=>{run();synced.forEach(f=>f());},500);
+})();
+</script>
+<script>
+(function selectListKit(){
+  const CARET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const TICK='<svg class="sp-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const split=t=>{const m=/^(.*?)\s*\(([^()]*@[^()]*)\)\s*$/.exec(t||'');return m?{name:m[1],sub:m[2]}:{name:t||'',sub:''};};
+  const ini=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+  function open(sel,title){
+    const opts=Array.from(sel.options);
+    const o=document.createElement('div');o.className='mp-overlay';
+    const showSearch=opts.length>7;
+    o.innerHTML='<div class="sp-card"><p class="sp-title">'+esc(title)+'</p>'+(showSearch?'<input class="sp-search" type="text" placeholder="Search" autocomplete="off">':'')+'<div class="sp-list"></div></div>';
+    const list=o.querySelector('.sp-list'),search=o.querySelector('.sp-search');
+    const close=()=>{document.removeEventListener('keydown',key,true);o.remove();};
+    const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};
+    function draw(){
+      const q=(search?search.value:'').trim().toLowerCase();
+      let html='',n=0;
+      opts.forEach((op,i)=>{
+        if(op.disabled)return;
+        const parts=split(op.textContent);
+        if(q&&!(parts.name+' '+parts.sub).toLowerCase().includes(q)&&op.value!=='')return;
+        if(q&&op.value==='')return;
+        n++;
+        const placeholder=op.value==='';
+        html+='<button type="button" class="sp-opt'+(op.selected?' on':'')+(placeholder?' sp-placeholder':'')+'" data-i="'+i+'">'+(placeholder?'':'<span class="sp-ini">'+esc(ini(parts.name))+'</span>')+'<span class="sp-txt"><span class="sp-name">'+esc(parts.name)+'</span>'+(parts.sub?'<span class="sp-sub">'+esc(parts.sub)+'</span>':'')+'</span>'+(op.selected?TICK:'')+'</button>';
+      });
+      list.innerHTML=n?html:'<div class="sp-none">Nothing matches your search</div>';
+    }
+    draw();
+    if(search)search.addEventListener('input',draw);
+    o.addEventListener('click',e=>{
+      if(e.target===o){close();return;}
+      const b=e.target.closest('.sp-opt');if(!b)return;
+      sel.selectedIndex=+b.dataset.i;
+      sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+      close();
+    });
+    document.addEventListener('keydown',key,true);document.body.appendChild(o);
+    if(search)search.focus();
+  }
+  const synced=[];
+  function enhance(sel){
+    if(sel.dataset.sp||sel.dataset.mp||sel.multiple||sel.options.length<5)return;sel.dataset.sp='1';
+    const btn=document.createElement('button');btn.type='button';btn.className='sp-btn';
+    sel.style.display='none';sel.parentNode.insertBefore(btn,sel.nextSibling);
+    const sync=()=>{
+      const op=sel.options[sel.selectedIndex];const t=op?op.textContent.trim():'';const empty=!op||op.value==='';
+      const key=t+'|'+empty;if(btn.dataset.t===key)return;btn.dataset.t=key;
+      btn.innerHTML='<span class="sp-val'+(empty?' sp-empty':'')+'">'+esc(split(t).name||'Select')+'</span>'+CARET;
+    };
+    btn.addEventListener('click',()=>{
+      let title='Choose';
+      const lbl=sel.closest('div')&&sel.closest('div').querySelector('label');if(lbl&&lbl.textContent.trim())title=lbl.textContent.trim();
+      open(sel,title);
+    });
+    sync();synced.push(sync);
+  }
+  function run(){document.querySelectorAll('select').forEach(enhance);}
   run();setInterval(()=>{run();synced.forEach(f=>f());},500);
 })();
 </script>
