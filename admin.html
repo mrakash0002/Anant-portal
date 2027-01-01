@@ -659,6 +659,13 @@
 .sp-sub{display:block;font-size:11px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-tick{flex:none;color:#e0a262;width:18px;height:18px}
 .sp-none{padding:1rem;text-align:center;font-size:12px;color:#94A3B8}
+
+/* rate change: increase / decrease switch */
+.rate-mode{display:flex;gap:.4rem;padding:.3rem;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(147,180,221,.18)}
+.rate-mode-btn{flex:1;padding:.5rem .6rem;border-radius:9px;font-size:11px;font-weight:700;color:#B6C3D6;background:transparent;border:0;cursor:pointer;font-family:inherit}
+.rate-mode-btn.on{color:#fff;background:linear-gradient(135deg,#059669,#10B981)}
+#rate-mode-down.on{background:linear-gradient(135deg,#e5566e,#be3a52)}
+.emp-form button.rate-btn-down,.rate-btn-down{background:linear-gradient(135deg,#e5566e,#be3a52)!important;box-shadow:0 8px 18px -10px rgba(229,86,110,.8)!important}
 </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col justify-between p-4 md:p-8 antialiased">
@@ -1430,9 +1437,13 @@
                 <div class="bg-[#F0F7F1] p-4 rounded-xl border border-[#CFE6D3] border-l-4 border-l-[#3F8A4C] space-y-3">
                     <div class="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#2F6B3A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1F4D28]">Increase Daily Rate</h3>
+                        <h3 id="rate-form-title" class="text-xs font-bold uppercase tracking-wider text-[#1F4D28]">Change Daily Rate</h3>
                     </div>
-                    <p class="text-[10px] text-[#3D6B47]">Give an employee a raise. Their current rate goes up by the amount you enter, and the change is recorded for future reference.</p>
+                    <p id="rate-form-desc" class="text-[10px] text-[#3D6B47]">Give an employee a raise. Their current rate goes up by the amount you enter, and the change is recorded for future reference.</p>
+                    <div class="rate-mode" role="tablist" aria-label="Rate change type">
+                        <button type="button" id="rate-mode-up" class="rate-mode-btn on" onclick="setRateMode('up')">Increase</button>
+                        <button type="button" id="rate-mode-down" class="rate-mode-btn" onclick="setRateMode('down')">Decrease</button>
+                    </div>
                     <div class="space-y-2">
                         <div>
                             <label class="block text-[9px] font-semibold text-[#1F4D28] uppercase mb-1">Select Employee</label>
@@ -1442,7 +1453,7 @@
                         </div>
                         <div id="salary-raise-current-rate" class="text-[10px] text-[#3D6B47] hidden">Current rate: <strong class="font-mono">₹0/day</strong></div>
                         <div>
-                            <label class="block text-[9px] font-semibold text-[#1F4D28] uppercase mb-1">Increase By (₹ per day)</label>
+                            <label id="rate-amount-label" class="block text-[9px] font-semibold text-[#1F4D28] uppercase mb-1">Increase By (₹ per day)</label>
                             <input type="number" id="salary-raise-amount" placeholder="e.g. 50" oninput="updateSalaryRaisePreview()" class="w-full p-2 bg-white border border-[#CFE6D3] rounded-lg text-xs outline-none focus:border-[#3F8A4C]">
                         </div>
                         <div id="salary-raise-new-rate" class="text-[10px] font-bold text-[#1F4D28] hidden">New rate: <strong class="font-mono">₹0/day</strong></div>
@@ -1451,7 +1462,7 @@
                             <input type="text" id="salary-raise-note" placeholder="e.g. Good work quality this month" class="w-full p-2 bg-white border border-[#CFE6D3] rounded-lg text-xs outline-none focus:border-[#3F8A4C]">
                         </div>
                     </div>
-                    <button onclick="applySalaryRaise()" class="w-full bg-[#3F8A4C] hover:bg-[#2F6B3A] text-white font-semibold py-2 rounded-lg text-[10px] uppercase tracking-wider transition cursor-pointer shadow-sm">
+                    <button id="rate-submit-btn" onclick="applySalaryRaise()" class="w-full bg-[#3F8A4C] hover:bg-[#2F6B3A] text-white font-semibold py-2 rounded-lg text-[10px] uppercase tracking-wider transition cursor-pointer shadow-sm">
                         Increase Rate
                     </button>
                 </div>
@@ -1680,7 +1691,7 @@
                 <!-- salary raise history -->
                 <div class="mb-4 border border-slate-200 rounded-xl overflow-hidden">
                     <button onclick="toggleSalaryRaiseHistoryPanel()" class="w-full flex items-center justify-between px-3 py-2.5 bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
-                        <span class="text-xs font-bold text-slate-700">Salary Raise History</span>
+                        <span class="text-xs font-bold text-slate-700">Salary Change History</span>
                         <span id="salary-raise-history-toggle-icon" class="text-slate-400 text-xs">▼ Show</span>
                     </button>
                     <div id="salary-raise-history-panel" class="hidden p-3">
@@ -2104,6 +2115,22 @@
             updateSalaryRaisePreview();
         }
 
+        let salaryRateMode = 'up';
+        function setRateMode(mode) {
+            salaryRateMode = mode === 'down' ? 'down' : 'up';
+            const down = salaryRateMode === 'down';
+            document.getElementById('rate-mode-up').classList.toggle('on', !down);
+            document.getElementById('rate-mode-down').classList.toggle('on', down);
+            document.getElementById('rate-amount-label').textContent = down ? 'Decrease By (₹ per day)' : 'Increase By (₹ per day)';
+            document.getElementById('rate-form-desc').textContent = down
+                ? "Lower an employee's daily rate. Their current rate goes down by the amount you enter. Past months keep the rate they were paid at, and the change is recorded and the employee is told."
+                : 'Give an employee a raise. Their current rate goes up by the amount you enter, and the change is recorded for future reference.';
+            const btn = document.getElementById('rate-submit-btn');
+            btn.textContent = down ? 'Decrease Rate' : 'Increase Rate';
+            btn.classList.toggle('rate-btn-down', down);
+            updateSalaryRaisePreview();
+        }
+
         function updateSalaryRaisePreview() {
             const email = document.getElementById('salary-raise-email').value;
             const currentRateEl = document.getElementById('salary-raise-current-rate');
@@ -2120,10 +2147,13 @@
             currentRateEl.classList.remove('hidden');
             currentRateEl.innerHTML = `Current rate: <strong class="font-mono">₹${currentRate.toLocaleString('en-IN')}/day</strong>`;
 
-            const increaseBy = parseFloat(document.getElementById('salary-raise-amount').value) || 0;
-            if (increaseBy > 0) {
+            const changeBy = parseFloat(document.getElementById('salary-raise-amount').value) || 0;
+            if (changeBy > 0) {
+                const projected = salaryRateMode === 'down' ? currentRate - changeBy : currentRate + changeBy;
                 newRateEl.classList.remove('hidden');
-                newRateEl.innerHTML = `New rate: <strong class="font-mono">₹${(currentRate + increaseBy).toLocaleString('en-IN')}/day</strong>`;
+                newRateEl.innerHTML = projected > 0
+                    ? `New rate: <strong class="font-mono">₹${projected.toLocaleString('en-IN')}/day</strong>`
+                    : `<span style="color:#be3a52">That would take the rate to zero or below.</span>`;
             } else {
                 newRateEl.classList.add('hidden');
             }
@@ -2134,40 +2164,49 @@
             const increaseBy = parseFloat(document.getElementById('salary-raise-amount').value) || 0;
             const note = document.getElementById('salary-raise-note').value.trim();
 
+            const down = salaryRateMode === 'down';
             if (!email) return alert("Please select an employee.");
-            if (increaseBy <= 0) return alert("Please enter a valid increase amount.");
+            if (increaseBy <= 0) return alert(down ? "Please enter a valid decrease amount." : "Please enter a valid increase amount.");
 
             const targetWorker = runtimeWorkers.find(w => w.email === email);
             if (!targetWorker) return;
 
             const oldRate = parseFloat(targetWorker.fixed_salary || 0);
-            const newRate = oldRate + increaseBy;
+            const signedChange = down ? -increaseBy : increaseBy;
+            const newRate = oldRate + signedChange;
+            if (newRate <= 0) return alert("The new daily rate must be more than zero.");
 
-            if (!await uiConfirm(`Increase ${targetWorker.name}'s daily rate from ₹${oldRate.toLocaleString('en-IN')} to ₹${newRate.toLocaleString('en-IN')}?`)) return;
+            if (!await uiConfirm(`${down ? 'Decrease' : 'Increase'} ${targetWorker.name}'s daily rate from ₹${oldRate.toLocaleString('en-IN')} to ₹${newRate.toLocaleString('en-IN')}?${down ? '\nPast months keep the rate they were paid at, and the employee will be told.' : ''}`)) return;
 
             try {
+                // the history record is saved first: past months are worked out from it, so the rate must never change without it
+                const logRes = await fetch(`${SUPABASE_URL}salary_raise_log`, {
+                    method: 'POST',
+                    headers: { ...HEADERS, 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ worker_email: email, old_rate: oldRate, new_rate: newRate, increase_amount: signedChange, note: note || null, changed_by_name: getAdminIdentity() })
+                });
+                if (!logRes.ok) {
+                    const errBody = await logRes.text();
+                    console.error("salary_raise_log insert failed:", logRes.status, errBody);
+                    alert(`Nothing was changed, because the history record could not be saved (${logRes.status}).${down ? ' The salary history table may only accept increases. See the fix in the instructions.' : ''} Open the browser console for details.`);
+                    return;
+                }
+                let logId = null;
+                try { const made = await logRes.json(); logId = made && made[0] ? made[0].id : null; } catch (e) {}
+
                 const res = await fetch(`${SUPABASE_URL}workers_registry?email=eq.${encodeURIComponent(email)}`, {
                     method: 'PATCH',
                     headers: HEADERS,
                     body: JSON.stringify({ fixed_salary: newRate })
                 });
-                if (!res.ok) throw new Error("Failed update transaction");
-
-                // record the raise so there's a history of every rate change
-                const logRes = await fetch(`${SUPABASE_URL}salary_raise_log`, {
-                    method: 'POST',
-                    headers: HEADERS,
-                    body: JSON.stringify({ worker_email: email, old_rate: oldRate, new_rate: newRate, increase_amount: increaseBy, note: note || null, changed_by_name: getAdminIdentity() })
-                });
-                if (!logRes.ok) {
-                    const errBody = await logRes.text();
-                    console.error("salary_raise_log insert failed:", logRes.status, errBody);
-                    alert(`The rate was updated, but the raise record failed to save (${logRes.status}). Open the browser console for details and share it so this can be fixed.`);
+                if (!res.ok) {
+                    if (logId != null) { try { await fetch(`${SUPABASE_URL}salary_raise_log?id=eq.${logId}`, { method: 'DELETE', headers: HEADERS }); } catch (e) {} }
+                    throw new Error("Failed update transaction");
                 }
                 if (balanceRecordsPanelOpen) loadBalanceRecords();
                 if (salaryAdvanceRecordsPanelOpen) loadSalaryAdvanceRecords();
                 if (salaryRaiseHistoryPanelOpen) loadSalaryRaiseHistory();
-                alert(`${targetWorker.name}'s daily rate is now ₹${newRate.toLocaleString('en-IN')} (was ₹${oldRate.toLocaleString('en-IN')}).`);
+                alert(`${targetWorker.name}'s daily rate is now ₹${newRate.toLocaleString('en-IN')} (was ₹${oldRate.toLocaleString('en-IN')}). The employee will see the update on their portal.`);
                 document.getElementById('salary-raise-amount').value = '';
                 document.getElementById('salary-raise-note').value = '';
                 document.getElementById('salary-raise-email').value = '';
@@ -2175,7 +2214,7 @@
                 await fetchAllDataFromNode();
             } catch (e) {
                 console.error("Salary raise error: ", e);
-                alert("Failed to save the raise. Please try again.");
+                alert("Failed to save the rate change. Please try again.");
             }
         }
 
@@ -5695,7 +5734,7 @@
                         return `
                         <div class="flex items-center justify-between text-[10px] py-1 pl-2 border-b border-slate-50 last:border-0">
                             <span class="text-slate-500">${dateLabel} &middot; by ${entry.changed_by_name || 'Admin'}${entry.note ? ` &middot; ${entry.note}` : ''}</span>
-                            <span class="font-mono font-bold text-emerald-600 shrink-0">₹${parseFloat(entry.old_rate).toLocaleString('en-IN')} → ₹${parseFloat(entry.new_rate).toLocaleString('en-IN')} <span class="text-[9px] text-slate-400">(+₹${parseFloat(entry.increase_amount).toLocaleString('en-IN')})</span></span>
+                            <span class="font-mono font-bold ${parseFloat(entry.increase_amount) < 0 ? 'text-rose-600' : 'text-emerald-600'} shrink-0">₹${parseFloat(entry.old_rate).toLocaleString('en-IN')} → ₹${parseFloat(entry.new_rate).toLocaleString('en-IN')} <span class="text-[9px] text-slate-400">(${parseFloat(entry.increase_amount) < 0 ? '−' : '+'}₹${Math.abs(parseFloat(entry.increase_amount)).toLocaleString('en-IN')})</span></span>
                         </div>`;
                     }).join('');
 
@@ -5705,7 +5744,7 @@
                             <span class="font-bold text-xs text-slate-800">${w.name}</span>
                             <span class="font-mono font-bold text-xs text-emerald-700">₹${currentRate.toLocaleString('en-IN')}/day</span>
                         </div>
-                        ${entries.length === 0 ? `<p class="text-[10px] text-slate-400 italic mt-1">No raises recorded yet.</p>` : `<div class="mt-1.5">${rows}</div>`}
+                        ${entries.length === 0 ? `<p class="text-[10px] text-slate-400 italic mt-1">No rate changes recorded yet.</p>` : `<div class="mt-1.5">${rows}</div>`}
                     </div>`;
                 }).join('');
             } catch (err) {
@@ -6120,7 +6159,7 @@
             const forms = [
                 ['morning', 'Morning balance', holder('morning-dispatch-email')],
                 ['salary', 'Salary advance', holder('salary-advance-dispatch-email')],
-                ['raise', 'Raise daily rate', holder('salary-raise-email')],
+                ['raise', 'Change daily rate', holder('salary-raise-email')],
                 ['alert', 'Send alert', holder('alert-dispatch-email')],
                 ['add', 'New employee', holder('new-worker-name')]
             ];
