@@ -431,6 +431,13 @@
 .raise-text{font-size:12.5px;color:#cbd5e1;line-height:1.55}
 .raise-note{margin-top:.8rem;padding:.6rem .8rem;border-radius:12px;font-size:12px;font-style:italic;color:#e2e8f0;background:rgba(209,134,63,.12);border:1px solid rgba(209,134,63,.3)}
 .raise-ok{margin-top:1.2rem;width:100%;padding:.85rem 1rem;border-radius:14px;font-size:13.5px;font-weight:800;color:#fff;border:0;cursor:pointer;background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 12px 24px -12px rgba(16,185,129,.8)}
+
+.raise-card.is-down{border-color:rgba(209,134,63,.45);box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 60px -20px rgba(209,134,63,.3)}
+.raise-card.is-down::before{background:linear-gradient(90deg,#b36f2a,#d1863f,#eec495)}
+.raise-card.is-down .raise-ico{background:linear-gradient(135deg,#b36f2a,#d1863f);box-shadow:0 14px 30px -12px rgba(209,134,63,.8)}
+.raise-card.is-down .raise-kicker,.raise-card.is-down .raise-up,.raise-card.is-down .raise-arrow,.raise-card.is-down .raise-rates .raise-new strong{color:#eec495}
+.raise-card.is-down .raise-rates .raise-new{background:rgba(209,134,63,.14);border-color:rgba(209,134,63,.45)}
+.raise-card.is-down .raise-ok{background:linear-gradient(135deg,#b36f2a,#d1863f);box-shadow:0 12px 24px -12px rgba(209,134,63,.8)}
 </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center px-4 py-8">
@@ -2793,7 +2800,7 @@
             if (!currentUser || !Array.isArray(workerSalaryRaiseLog) || !workerSalaryRaiseLog.length) return;
             const idOf = r => String(r.id != null ? r.id : r.created_at);
             const storeKey = `anant_raise_seen_${currentUser.email}`;
-            const rows = workerSalaryRaiseLog.filter(r => parseFloat(r.increase_amount || 0) > 0);
+            const rows = workerSalaryRaiseLog.filter(r => parseFloat(r.increase_amount || 0) !== 0);
             if (!rows.length) return;
             const savedRaw = localStorage.getItem(storeKey);
             const seen = new Set(savedRaw ? JSON.parse(savedRaw) : []);
@@ -2811,29 +2818,34 @@
         function showSalaryRaiseCard(fresh) {
             const inr = n => '₹' + Math.round(parseFloat(n || 0)).toLocaleString('en-IN');
             const latest = fresh[0], oldest = fresh[fresh.length - 1];
-            const totalUp = fresh.reduce((n, r) => n + parseFloat(r.increase_amount || 0), 0);
+            const netChange = fresh.reduce((n, r) => n + parseFloat(r.increase_amount || 0), 0);
+            if (netChange === 0) return;
+            const down = netChange < 0;
+            const totalUp = Math.abs(netChange);
             const firstName = String(currentUser.name || '').trim().split(/\s+/)[0] || 'there';
             const effective = new Date(latest.created_at || Date.now()).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
             const note = (latest.note || '').trim();
             const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-            const plain = `Good news, ${firstName}! Your daily rate has gone up by ${inr(totalUp)}, from ${inr(oldest.old_rate)} to ${inr(latest.new_rate)}.`;
+            const plain = down
+                ? `Hello ${firstName}, your daily rate has been updated from ${inr(oldest.old_rate)} to ${inr(latest.new_rate)}.`
+                : `Good news, ${firstName}! Your daily rate has gone up by ${inr(totalUp)}, from ${inr(oldest.old_rate)} to ${inr(latest.new_rate)}.`;
             playNotificationSound();
             showBrowserNotification(plain);
             const o = document.createElement('div');
             o.className = 'raise-overlay';
             o.innerHTML = `
-                <div class="raise-card" role="dialog" aria-modal="true">
-                    <div class="raise-ico"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+                <div class="raise-card${down ? ' is-down' : ''}" role="dialog" aria-modal="true">
+                    <div class="raise-ico">${down ? '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>' : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'}</div>
                     <p class="raise-kicker">Pay update</p>
-                    <h3 class="raise-title">Your daily rate has increased</h3>
-                    <p class="raise-lead">Good news, ${esc(firstName)}! The office has raised your daily rate.</p>
+                    <h3 class="raise-title">${down ? 'Your daily rate has been updated' : 'Your daily rate has increased'}</h3>
+                    <p class="raise-lead">${down ? `Hello ${esc(firstName)}, the office has updated your daily rate.` : `Good news, ${esc(firstName)}! The office has raised your daily rate.`}</p>
                     <div class="raise-rates">
                         <div><span>Before</span><strong>${inr(oldest.old_rate)}</strong></div>
                         <div class="raise-arrow">&rarr;</div>
                         <div class="raise-new"><span>Now</span><strong>${inr(latest.new_rate)}</strong></div>
                     </div>
-                    <p class="raise-up">+ ${inr(totalUp)} per day</p>
-                    <p class="raise-text">The new rate applies to your shifts from ${effective} onward. Thank you for your hard work. Keep it up!</p>
+                    <p class="raise-up">${down ? '&minus;' : '+'} ${inr(totalUp)} per day</p>
+                    <p class="raise-text">${down ? `The new rate applies to your shifts from ${effective} onward. Shifts before that keep the rate they were paid at. If you have any questions, please speak to the office.` : `The new rate applies to your shifts from ${effective} onward. Thank you for your hard work. Keep it up!`}</p>
                     ${note ? `<p class="raise-note">&ldquo;${esc(note)}&rdquo;${latest.changed_by_name ? ' &mdash; ' + esc(latest.changed_by_name) : ''}</p>` : ''}
                     <button type="button" class="raise-ok">Got it, thank you</button>
                 </div>`;
@@ -2844,8 +2856,8 @@
             const banner = document.getElementById('recent-updates-banner');
             if (banner) {
                 banner.insertAdjacentHTML('beforeend', `
-                    <div class="flex items-start justify-between gap-2 p-3 rounded-xl border text-xs bg-emerald-50 border-emerald-200 text-emerald-800">
-                        <span><strong>Pay raise:</strong> your daily rate is now ${inr(latest.new_rate)} (+ ${inr(totalUp)}).</span>
+                    <div class="flex items-start justify-between gap-2 p-3 rounded-xl border text-xs ${down ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">
+                        <span><strong>${down ? 'Rate update:' : 'Pay raise:'}</strong> your daily rate is now ${inr(latest.new_rate)} (${down ? '&minus;' : '+'} ${inr(totalUp)}).</span>
                         <button onclick="this.parentElement.remove(); if(!document.getElementById('recent-updates-banner').children.length) document.getElementById('recent-updates-banner').classList.add('hidden');" class="shrink-0 font-bold opacity-60 hover:opacity-100 cursor-pointer">&times;</button>
                     </div>`);
                 banner.classList.remove('hidden');
